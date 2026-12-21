@@ -6,15 +6,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "#0b0f17",
-        panel: "#111827",
-        panel2: "#0f172a",
-        line: "#1f2937",
-        muted: "#94a3b8",
+        bg: "#0a0c10",
+        panel: "#11141a",
+        panel2: "#0f1218",
+        line: "#1f2430",
+        muted: "#8b95a7",
         easy: "#22c55e",
         medium: "#f59e0b",
         hard: "#ef4444",
-        accent: "#ffa116",
+        accent: "#10b981", // emerald
+        gold: "#f5c842",
+        silver: "#c8ced6",
       },
       fontFamily: {
         sans: [
