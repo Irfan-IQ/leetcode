@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
-import { Users, LayoutDashboard, LogOut, Settings, User as UserIcon, Bell, ChevronDown } from "lucide-react";
+import { Users, LayoutDashboard, LogOut, Settings, User as UserIcon, Bell, ChevronDown, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { Logo } from "./Logo";
 
@@ -116,7 +116,7 @@ function MenuLink({
   onClick,
 }: {
   href: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: LucideIcon;
   children: React.ReactNode;
   onClick?: () => void;
 }) {

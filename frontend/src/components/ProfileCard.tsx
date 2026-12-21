@@ -1,4 +1,4 @@
-import { Github, Linkedin, Twitter, MapPin, Building2, GraduationCap, Star } from "lucide-react";
+import { Github, Linkedin, Twitter, MapPin, Building2, GraduationCap, Star, type LucideIcon } from "lucide-react";
 import { Profile } from "@/lib/types";
 
 export function ProfileCard({ profile }: { profile: Profile | null }) {
@@ -44,11 +44,11 @@ export function ProfileCard({ profile }: { profile: Profile | null }) {
   );
 }
 
-function Meta({ icon: Icon, children }: { icon: React.ComponentType<{ size?: number }>; children: React.ReactNode }) {
+function Meta({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return <span className="inline-flex items-center gap-1"><Icon size={12} /> {children}</span>;
 }
 
-function IconLink({ href, icon: Icon }: { href: string; icon: React.ComponentType<{ size?: number }> }) {
+function IconLink({ href, icon: Icon }: { href: string; icon: LucideIcon }) {
   return (
     <a
       href={href}
