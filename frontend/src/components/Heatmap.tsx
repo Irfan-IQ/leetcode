@@ -3,12 +3,13 @@ import { useMemo } from "react";
 import { Calendar } from "@/lib/types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
 
 function intensity(count: number): string {
-  if (count <= 0) return "#1f2937";
-  if (count < 2) return "#14532d";
-  if (count < 5) return "#166534";
-  if (count < 10) return "#15803d";
+  if (count <= 0) return "#13171f";
+  if (count < 2) return "#0b3b2a";
+  if (count < 5) return "#0f5f42";
+  if (count < 10) return "#139668";
   if (count < 20) return "#22c55e";
   return "#86efac";
 }
@@ -51,50 +52,64 @@ export function Heatmap({ calendar }: { calendar: Calendar | null }) {
     return { weeks, monthLabels, totalLast365 };
   }, [calendar]);
 
+  const cell = 11;
+  const gap = 3;
+
   return (
     <div className="card">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="card-title">Submission Activity</h2>
-        <div className="text-sm text-muted">
-          {totalLast365.toLocaleString()} submissions · last year
-          {calendar?.totalActiveDays !== null && calendar?.totalActiveDays !== undefined
-            ? ` · ${calendar.totalActiveDays} active days all-time`
-            : ""}
+      <div className="flex items-end justify-between mb-4 flex-wrap gap-2">
+        <div>
+          <span className="card-title">Submission activity</span>
+          <div className="stat-value mt-1 tabular-nums">{totalLast365.toLocaleString()}</div>
+          <div className="text-muted text-xs">submissions in the last year</div>
         </div>
+        {calendar?.totalActiveDays !== null && calendar?.totalActiveDays !== undefined && (
+          <div className="text-right">
+            <div className="text-muted text-xs">All time</div>
+            <div className="text-slate-300 text-sm font-semibold">{calendar.totalActiveDays} active days</div>
+          </div>
+        )}
       </div>
-      <div className="overflow-x-auto">
-        <div className="inline-block">
-          <div className="grid grid-flow-col auto-cols-min gap-[2px]" style={{ gridTemplateRows: "repeat(7, 10px)" }}>
-            {weeks.map((w, wi) => (
-              <div key={wi} className="grid grid-rows-7 gap-[2px]">
-                {w.map((d) => (
-                  <div
-                    key={d.date}
-                    title={`${d.date}: ${d.count} submission${d.count === 1 ? "" : "s"}`}
-                    className="w-[10px] h-[10px] rounded-sm"
-                    style={{ background: intensity(d.count) }}
-                  />
-                ))}
+
+      <div className="overflow-x-auto -mx-1 px-1">
+        <div className="inline-flex gap-2">
+          <div className="flex flex-col pt-[18px]" style={{ gap }}>
+            {DAY_LABELS.map((d, i) => (
+              <div key={i} className="text-[10px] text-subtle leading-none" style={{ height: cell }}>
+                {d}
               </div>
             ))}
           </div>
-          <div className="relative mt-1 h-4 text-[10px] text-muted">
-            {monthLabels.map((m) => (
-              <span
-                key={`${m.col}-${m.label}`}
-                className="absolute"
-                style={{ left: m.col * 12 }}
-              >
-                {m.label}
-              </span>
-            ))}
+          <div>
+            <div className="relative h-4 text-[10px] text-subtle mb-1">
+              {monthLabels.map((m) => (
+                <span key={`${m.col}-${m.label}`} className="absolute" style={{ left: m.col * (cell + gap) }}>
+                  {m.label}
+                </span>
+              ))}
+            </div>
+            <div className="flex" style={{ gap }}>
+              {weeks.map((w, wi) => (
+                <div key={wi} className="flex flex-col" style={{ gap }}>
+                  {w.map((d) => (
+                    <div
+                      key={d.date}
+                      title={`${d.date}: ${d.count} submission${d.count === 1 ? "" : "s"}`}
+                      className="rounded-[2px] transition-transform hover:scale-125"
+                      style={{ width: cell, height: cell, background: intensity(d.count) }}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
-      <div className="mt-3 flex items-center gap-2 text-xs text-muted">
+
+      <div className="mt-4 flex items-center gap-2 text-[11px] text-muted">
         Less
         {[0, 1, 2, 5, 10, 20].map((n) => (
-          <span key={n} className="w-[10px] h-[10px] rounded-sm" style={{ background: intensity(n) }} />
+          <span key={n} className="rounded-[2px]" style={{ width: 10, height: 10, background: intensity(n) }} />
         ))}
         More
       </div>
