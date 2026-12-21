@@ -4,6 +4,21 @@ import { useState } from "react";
 import { DirectoryUser, usersApi } from "@/lib/usersApi";
 import { useToast } from "./Toast";
 
+const AVATAR_TONES = [
+  "bg-accent text-white",
+  "bg-coral text-white",
+  "bg-sky text-ink",
+  "bg-yellow text-ink",
+  "bg-pink text-ink",
+  "bg-lime text-ink",
+];
+
+function toneFor(username: string): string {
+  let sum = 0;
+  for (let i = 0; i < username.length; i++) sum += username.charCodeAt(i);
+  return AVATAR_TONES[sum % AVATAR_TONES.length];
+}
+
 function timeAgo(iso: string | null): string {
   if (!iso) return "never";
   const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
@@ -43,15 +58,15 @@ export function UserCard({
   const s = user.statistics;
   const statusBadge =
     user.syncStatus === "error" ? (
-      <span className="pill bg-danger/12 border border-danger/25 text-danger" title={user.syncError ?? undefined}>
+      <span className="pill bg-danger/12 text-danger" title={user.syncError ?? undefined}>
         <AlertCircle size={10} /> Error
       </span>
     ) : user.syncStatus === "pending" ? (
-      <span className="pill bg-warning/12 border border-warning/25 text-warning">
+      <span className="pill bg-yellow/45 text-ink">
         <Loader2 size={10} className="animate-spin" /> Syncing
       </span>
     ) : (
-      <span className="pill bg-accent/10 border border-accent/20 text-accent">
+      <span className="pill bg-lime/55 text-ink">
         <CheckCircle2 size={10} /> Synced
       </span>
     );
@@ -63,10 +78,12 @@ export function UserCard({
           <img
             src={user.avatar}
             alt={user.username}
-            className="w-12 h-12 rounded-xl object-cover border border-line-strong shrink-0"
+            className="w-12 h-12 rounded-2xl object-cover border-2 border-line shrink-0"
           />
         ) : (
-          <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent font-display font-semibold text-lg shrink-0">
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center font-display font-bold text-lg shrink-0 ${toneFor(user.username)}`}
+          >
             {user.username.charAt(0).toUpperCase()}
           </div>
         )}
@@ -74,7 +91,7 @@ export function UserCard({
           <div className="flex items-center gap-2">
             <Link
               to={`/users/${user.id}`}
-              className="font-display text-ink font-semibold truncate hover:text-accent transition-colors"
+              className="font-display text-ink font-bold truncate hover:text-accent transition-colors"
             >
               {user.realName || user.username}
             </Link>
@@ -87,7 +104,7 @@ export function UserCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-2 rounded-xl bg-bg-secondary/80 border border-hairline p-3">
+      <div className="grid grid-cols-4 gap-2 rounded-2xl bg-bg-secondary p-3">
         <Metric label="Solved" value={s ? s.totalSolved.toLocaleString() : "—"} tone="text-ink" />
         <Metric label="Easy" value={s ? s.easySolved.toString() : "—"} tone="text-easy" />
         <Metric label="Med" value={s ? s.mediumSolved.toString() : "—"} tone="text-medium" />
@@ -95,7 +112,7 @@ export function UserCard({
       </div>
 
       <div className="space-y-3">
-        <div className="flex items-center justify-between text-[11px] text-subtle font-mono">
+        <div className="flex items-center justify-between text-[11px] text-muted font-mono">
           <span>Rank {user.ranking !== null ? `#${user.ranking.toLocaleString()}` : "—"}</span>
           <span>Synced {timeAgo(user.lastSyncedAt)}</span>
         </div>
@@ -123,8 +140,8 @@ export function UserCard({
 function Metric({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
     <div>
-      <div className={`font-display text-base font-semibold tabular-nums ${tone}`}>{value}</div>
-      <div className="text-[10px] uppercase tracking-wider text-subtle">{label}</div>
+      <div className={`font-display text-base font-bold tabular-nums ${tone}`}>{value}</div>
+      <div className="text-[10px] uppercase tracking-wider text-muted font-semibold">{label}</div>
     </div>
   );
 }

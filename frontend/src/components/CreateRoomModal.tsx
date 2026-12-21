@@ -64,22 +64,22 @@ export function CreateRoomModal({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#080B0A]/80 p-4 backdrop-blur-md"
+      transition={{ duration: 0.16 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 12 }}
+        initial={{ opacity: 0, scale: 0.94, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.24, ease: EASE_OBSIDIAN }}
+        transition={{ type: "spring", stiffness: 360, damping: 26 }}
         className="card-elevated w-full max-w-lg p-6 shadow-pop max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-white text-lg font-semibold">Create room</h2>
+            <h2 className="text-ink text-lg font-semibold">Create room</h2>
             <p className="text-muted text-xs mt-0.5">Set up a room and share the invite link with friends.</p>
           </div>
-          <button onClick={onClose} className="text-muted hover:text-white p-1" aria-label="Close">
+          <button onClick={onClose} className="text-muted hover:text-ink p-1" aria-label="Close">
             <X size={18} />
           </button>
         </div>
@@ -170,7 +170,7 @@ export function CreateRoomModal({
                 className="mt-0.5 accent-accent"
               />
               <div>
-                <div className="text-white text-xs font-medium">Allow late join</div>
+                <div className="text-ink text-xs font-medium">Allow late join</div>
                 <div className="text-muted text-[11px]">Members can join mid-period.</div>
               </div>
             </label>
@@ -182,7 +182,7 @@ export function CreateRoomModal({
                 className="mt-0.5 accent-accent"
               />
               <div>
-                <div className="text-white text-xs font-medium">Count prior solves</div>
+                <div className="text-ink text-xs font-medium">Count prior solves</div>
                 <div className="text-muted text-[11px]">Include solves before joining.</div>
               </div>
             </label>

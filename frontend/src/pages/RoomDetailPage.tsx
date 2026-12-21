@@ -205,7 +205,7 @@ function Inner() {
   return (
     <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <Link to="/rooms" className="text-muted hover:text-white text-sm inline-flex items-center gap-1">
+        <Link to="/rooms" className="text-muted hover:text-ink text-sm inline-flex items-center gap-1">
           <ArrowLeft size={14} /> Rooms
         </Link>
         <div className="flex items-center gap-2">
@@ -225,7 +225,7 @@ function Inner() {
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-white text-2xl font-semibold tracking-tight">{room.name}</h1>
+              <h1 className="text-ink text-2xl font-semibold tracking-tight">{room.name}</h1>
               <span className="pill bg-panel2 border border-line text-muted">
                 {room.visibility === "private" ? <Lock size={10} /> : <Globe size={10} />}
                 {room.visibility}
@@ -245,7 +245,7 @@ function Inner() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 pt-1">
           <div className="lg:col-span-2 flex items-center gap-2 rounded-lg border border-line bg-panel2 px-3 py-2">
             <Link2 size={14} className="text-accent shrink-0" />
-            <code className="text-xs text-slate-300 truncate flex-1 font-mono">{inviteUrl}</code>
+            <code className="text-xs text-ink/80 truncate flex-1 font-mono">{inviteUrl}</code>
             <button onClick={() => copyText(inviteUrl, "link")} className="btn-ghost px-2.5 py-1 text-xs shrink-0">
               {copiedLink ? <Check size={12} className="text-accent" /> : <Copy size={12} />}
               {copiedLink ? "Copied" : "Copy link"}
@@ -254,7 +254,7 @@ function Inner() {
           <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-panel2 px-3 py-2">
             <span className="text-xs text-muted">Room code</span>
             <div className="flex items-center gap-2">
-              <code className="text-sm font-mono font-semibold text-white tracking-widest">{room.code}</code>
+              <code className="text-sm font-mono font-semibold text-ink tracking-widest">{room.code}</code>
               <button onClick={() => copyText(room.code, "code")} className="btn-ghost px-2 py-1 text-xs">
                 {copiedCode ? <Check size={12} className="text-accent" /> : <Copy size={12} />}
               </button>
@@ -295,7 +295,7 @@ function Inner() {
           {isAdmin && (
             <form onSubmit={doInvite} className="card flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <div className="flex-1">
-                <div className="text-white text-sm font-medium">Invite by SastraCode username</div>
+                <div className="text-ink text-sm font-medium">Invite by SastraCode username</div>
                 <div className="text-muted text-xs">Send a direct invitation straight to another user.</div>
               </div>
               <div className="flex items-center gap-2">
@@ -321,7 +321,7 @@ function Inner() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <Link to={`/u/${m.username}`} className="text-white text-sm font-medium hover:text-accent truncate">
+                      <Link to={`/u/${m.username}`} className="text-ink text-sm font-medium hover:text-accent truncate">
                         {m.displayName}
                       </Link>
                       <span className="pill bg-panel2 border border-line text-muted capitalize text-[10px]">{m.role}</span>
@@ -334,7 +334,7 @@ function Inner() {
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
                   <div className="text-right text-xs hidden sm:block">
-                    <div className="text-white font-medium">{m.dailyWins}D · {m.weeklyWins}W wins</div>
+                    <div className="text-ink font-medium">{m.dailyWins}D · {m.weeklyWins}W wins</div>
                   </div>
                   {isAdmin && m.role !== "owner" && m.userId !== user?.id && (
                     <button
@@ -354,7 +354,7 @@ function Inner() {
             <div className="card space-y-2">
               <div className="card-title">Pending outgoing invitations</div>
               {pendingInvitations.map((p) => (
-                <div key={p.id} className="text-sm text-slate-300 flex items-center justify-between py-1">
+                <div key={p.id} className="text-sm text-ink/80 flex items-center justify-between py-1">
                   <span>@{p.invitee?.username ?? "unknown"}</span>
                   <span className="pill bg-amber-500/15 text-amber-400">Pending</span>
                 </div>
@@ -376,13 +376,13 @@ function Inner() {
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
                     <Trophy size={14} className="text-gold" />
-                    <span className="text-white font-semibold text-sm capitalize">{h.type}</span>
+                    <span className="text-ink font-semibold text-sm capitalize">{h.type}</span>
                     <span className="text-muted text-xs font-mono">{h.periodKey}</span>
                   </div>
                   <span className="text-xs text-muted">{h.timezone}</span>
                 </div>
                 {h.winners.length > 0 ? (
-                  <div className="text-sm text-slate-200">
+                  <div className="text-sm text-ink">
                     Winner{h.winners.length > 1 ? "s" : ""}:{" "}
                     <span className="text-accent font-medium">
                       {h.winners.map((w) => `${w.displayName} (${w.solvedCount})`).join(", ")}
@@ -438,7 +438,7 @@ function LeaderboardTable({
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs text-muted flex-wrap gap-2">
         <span>
-          Period: <span className="text-slate-300 font-mono">{board.periodKey}</span> ({board.timezone})
+          Period: <span className="text-ink/80 font-mono">{board.periodKey}</span> ({board.timezone})
         </span>
         <span>Ranked by unique accepted problems · ties break by Hard &gt; Medium &gt; earlier solve</span>
       </div>
@@ -486,36 +486,36 @@ function LeaderboardRow({
 }) {
   const rankBadge =
     entry.rank === 1 ? (
-      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent text-[#080B0A] text-xs font-bold shadow-sm">
+      <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-yellow text-ink text-xs font-bold shadow-sm">
         1
       </span>
     ) : entry.rank === 2 ? (
-      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-silver/20 text-silver border border-silver/30 text-xs font-bold">
+      <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-sky/50 text-ink text-xs font-bold">
         2
       </span>
     ) : entry.rank === 3 ? (
-      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-warning/15 text-warning border border-warning/30 text-xs font-bold">
+      <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-pink/55 text-ink text-xs font-bold">
         3
       </span>
     ) : (
-      <span className="text-muted text-xs font-mono pl-1.5">{entry.rank}</span>
+      <span className="text-muted text-xs font-mono font-semibold pl-2">{entry.rank}</span>
     );
 
   const gap = entry.solvedCount - leaderSolved;
 
   return (
-    <tr className={isMe ? "bg-accent/[0.04]" : "hover:bg-panel2/50"}>
+    <tr className={isMe ? "bg-accent/[0.06]" : "hover:bg-bg-secondary/60"}>
       <td className="px-4 py-3">{rankBadge}</td>
       <td className="px-4 py-3">
-        <Link to={`/u/${entry.username}`} className="text-white font-medium hover:text-accent">
+        <Link to={`/u/${entry.username}`} className="text-ink font-semibold hover:text-accent">
           {entry.displayName}
         </Link>
-        <div className="text-muted text-xs">
+        <div className="text-muted text-xs font-mono">
           @{entry.username}
           {entry.leetcodeUsername ? ` · LC @${entry.leetcodeUsername}` : " · unlinked"}
         </div>
       </td>
-      <td className="px-4 py-3 text-right font-semibold text-white tabular-nums">{entry.solvedCount}</td>
+      <td className="px-4 py-3 text-right font-display font-bold text-ink tabular-nums">{entry.solvedCount}</td>
       <td className="px-4 py-3 text-right text-xs tabular-nums hidden sm:table-cell">
         <span className="text-easy">{entry.easyCount}</span>
         <span className="text-subtle"> / </span>
@@ -524,7 +524,7 @@ function LeaderboardRow({
         <span className="text-hard">{entry.hardCount}</span>
       </td>
       {isOverall && (
-        <td className="px-4 py-3 text-right text-xs text-slate-300 hidden md:table-cell">
+        <td className="px-4 py-3 text-right text-xs text-ink/80 hidden md:table-cell">
           {entry.dailyWins}D · {entry.weeklyWins}W
         </td>
       )}
@@ -535,10 +535,10 @@ function LeaderboardRow({
         <span
           className={`pill text-[10px] ${
             entry.dataComplete
-              ? "bg-accent/10 text-accent"
+              ? "bg-lime/55 text-ink"
               : entry.dataStatus === "unlinked"
-                ? "bg-panel2 text-subtle"
-                : "bg-amber-500/15 text-amber-400"
+                ? "bg-bg-secondary text-muted"
+                : "bg-yellow/45 text-ink"
           }`}
         >
           {entry.dataComplete ? "Verified" : entry.dataStatus === "unlinked" ? "No LC" : entry.dataStatus}
@@ -583,7 +583,7 @@ function RoomSettingsTab({
   return (
     <div className="space-y-6 max-w-2xl">
       <form onSubmit={save} className="card space-y-4">
-        <div className="flex items-center gap-2 text-white font-semibold">
+        <div className="flex items-center gap-2 text-ink font-semibold">
           <Settings size={16} /> Room settings
         </div>
         <div>
@@ -617,7 +617,7 @@ function RoomSettingsTab({
       {isOwner && (
         <div className="card border-red-500/30 flex items-center justify-between gap-4">
           <div>
-            <div className="text-white font-medium text-sm">Delete room</div>
+            <div className="text-ink font-medium text-sm">Delete room</div>
             <div className="text-muted text-xs">Permanently removes this room and all history.</div>
           </div>
           <button onClick={onDeleteRequest} className="btn-danger">

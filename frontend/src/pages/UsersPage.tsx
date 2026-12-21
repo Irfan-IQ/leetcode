@@ -153,7 +153,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
       <div className="w-12 h-12 mx-auto rounded-xl bg-accent/10 text-accent flex items-center justify-center">
         <UsersIcon size={22} />
       </div>
-      <h3 className="text-white font-semibold mt-4">No users yet</h3>
+      <h3 className="text-ink font-semibold mt-4">No users yet</h3>
       <p className="text-muted text-sm mt-1 max-w-sm mx-auto">
         Add a public LeetCode profile to start tracking stats, activity and badges.
       </p>

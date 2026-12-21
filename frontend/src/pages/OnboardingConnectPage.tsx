@@ -100,7 +100,7 @@ function Inner() {
               <div className="w-14 h-14 rounded-lg bg-panel border border-line" />
             )}
             <div className="flex-1">
-              <div className="text-white font-semibold">{preview.realName || preview.username}</div>
+              <div className="text-ink font-semibold">{preview.realName || preview.username}</div>
               <div className="text-muted text-xs">
                 @{preview.username}
                 {preview.country ? ` · ${preview.country}` : ""}
@@ -145,7 +145,7 @@ function Stepper({ step }: { step: number }) {
             >
               {state === "done" ? <CheckCircle2 size={12} /> : n}
             </div>
-            <span className={`text-xs ${state === "future" ? "text-subtle" : "text-slate-300"}`}>{s}</span>
+            <span className={`text-xs ${state === "future" ? "text-subtle" : "text-ink/80"}`}>{s}</span>
             {i < steps.length - 1 && <div className="flex-1 h-px bg-line" />}
           </div>
         );
@@ -164,7 +164,7 @@ function SectionHead({ num, title, done }: { num: number; title: string; done?: 
       >
         {done ? <CheckCircle2 size={12} /> : num}
       </div>
-      <h3 className="text-white font-semibold">{title}</h3>
+      <h3 className="text-ink font-semibold">{title}</h3>
     </div>
   );
 }

@@ -6,12 +6,12 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const DAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
 
 function intensity(count: number): string {
-  if (count <= 0) return "#141c18";
-  if (count < 2) return "#1f402c";
-  if (count < 5) return "#2d6a45";
-  if (count < 10) return "#55D68B";
-  if (count < 20) return "#8CE679";
-  return "#B6F36B";
+  if (count <= 0) return "#F2EFE4";
+  if (count < 2) return "#DCF5A8";
+  if (count < 5) return "#B9ED55";
+  if (count < 10) return "#66C9F5";
+  if (count < 20) return "#9E88F9";
+  return "#7357F6";
 }
 
 export function Heatmap({ calendar }: { calendar: Calendar | null }) {
@@ -68,7 +68,7 @@ export function Heatmap({ calendar }: { calendar: Calendar | null }) {
         {calendar?.totalActiveDays !== null && calendar?.totalActiveDays !== undefined && (
           <div className="text-right">
             <div className="text-subtle text-xs">Active days</div>
-            <div className="text-ink text-sm font-semibold font-mono">
+            <div className="text-ink text-sm font-bold font-mono">
               {calendar.totalActiveDays}
             </div>
           </div>
@@ -79,13 +79,13 @@ export function Heatmap({ calendar }: { calendar: Calendar | null }) {
         <div className="inline-flex gap-2">
           <div className="flex flex-col pt-[18px]" style={{ gap }}>
             {DAY_LABELS.map((d, i) => (
-              <div key={i} className="text-[10px] text-subtle leading-none" style={{ height: cell }}>
+              <div key={i} className="text-[10px] text-subtle font-medium leading-none" style={{ height: cell }}>
                 {d}
               </div>
             ))}
           </div>
           <div>
-            <div className="relative h-4 text-[10px] text-subtle mb-1">
+            <div className="relative h-4 text-[10px] text-subtle font-medium mb-1">
               {monthLabels.map((m) => (
                 <span key={`${m.col}-${m.label}`} className="absolute" style={{ left: m.col * (cell + gap) }}>
                   {m.label}
@@ -99,7 +99,7 @@ export function Heatmap({ calendar }: { calendar: Calendar | null }) {
                     <div
                       key={d.date}
                       title={`${d.date}: ${d.count} submission${d.count === 1 ? "" : "s"}`}
-                      className="rounded-[2px] transition-transform duration-150 hover:scale-125 hover:ring-1 hover:ring-accent/60"
+                      className="rounded-[3px] transition-transform duration-150 hover:scale-125 hover:ring-2 hover:ring-accent/50"
                       style={{ width: cell, height: cell, background: intensity(d.count) }}
                     />
                   ))}
@@ -110,10 +110,10 @@ export function Heatmap({ calendar }: { calendar: Calendar | null }) {
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-2 text-[11px] text-muted">
+      <div className="mt-4 flex items-center gap-2 text-[11px] text-muted font-medium">
         <span>Less</span>
         {[0, 1, 2, 5, 10, 20].map((n) => (
-          <span key={n} className="rounded-[2px]" style={{ width: 10, height: 10, background: intensity(n) }} />
+          <span key={n} className="rounded-[3px]" style={{ width: 11, height: 11, background: intensity(n) }} />
         ))}
         <span>More</span>
       </div>

@@ -15,9 +15,9 @@ export function DifficultyChart({ stats }: { stats: Stats | null }) {
   }
 
   const rows = [
-    { name: "Easy", solved: stats.solved.easy, total: stats.totals.easy, color: "#55D68B" },
-    { name: "Medium", solved: stats.solved.medium, total: stats.totals.medium, color: "#F5BD62" },
-    { name: "Hard", solved: stats.solved.hard, total: stats.totals.hard, color: "#FF626E" },
+    { name: "Easy", solved: stats.solved.easy, total: stats.totals.easy, color: "#1DA868", track: "bg-lime/25" },
+    { name: "Medium", solved: stats.solved.medium, total: stats.totals.medium, color: "#F5A623", track: "bg-yellow/30" },
+    { name: "Hard", solved: stats.solved.hard, total: stats.totals.hard, color: "#FF795C", track: "bg-coral/20" },
   ];
 
   const overallPct = stats.totals.total > 0 ? (stats.solved.all / stats.totals.total) * 100 : 0;
@@ -33,14 +33,9 @@ export function DifficultyChart({ stats }: { stats: Stats | null }) {
           <div className="text-muted text-xs mt-0.5">solved across all levels</div>
         </div>
         {stats.totals.total > 0 && (
-          <div className="text-right">
-            <div className="text-subtle text-xs font-mono">
-              of {stats.totals.total.toLocaleString()}
-            </div>
-            <div className="text-accent text-sm font-semibold font-mono">
-              {overallPct.toFixed(1)}%
-            </div>
-          </div>
+          <span className="pill bg-accent/12 text-accent font-mono">
+            {overallPct.toFixed(1)}%
+          </span>
         )}
       </div>
 
@@ -51,18 +46,17 @@ export function DifficultyChart({ stats }: { stats: Stats | null }) {
             <div key={r.name}>
               <div className="flex items-center justify-between text-sm mb-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full" style={{ background: r.color }} />
-                  <span className="text-ink font-medium">{r.name}</span>
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: r.color }} />
+                  <span className="text-ink font-semibold">{r.name}</span>
                 </div>
                 <div className="text-muted tabular-nums font-mono text-xs">
-                  <span className="text-ink font-semibold text-sm">
+                  <span className="text-ink font-bold text-sm">
                     {r.solved.toLocaleString()}
                   </span>
                   <span className="text-subtle"> / {r.total.toLocaleString()}</span>
-                  <span className="ml-2 text-muted">{pct.toFixed(1)}%</span>
                 </div>
               </div>
-              <div className="relative h-2 rounded-full bg-bg-secondary border border-hairline overflow-hidden">
+              <div className={`relative h-3 rounded-full overflow-hidden ${r.track}`}>
                 <motion.div
                   initial={{ width: reduced ? `${pct}%` : 0 }}
                   animate={{ width: `${pct}%` }}

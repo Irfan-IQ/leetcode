@@ -114,14 +114,28 @@ function Inner() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <PlatformMetric icon={Trophy} label="Level" value={user?.level ?? "Bronze"} tone="text-accent" />
-        <PlatformMetric icon={Target} label="XP" value={user?.xp.toLocaleString() ?? "0"} sub="total earned" />
+        <PlatformMetric
+          icon={Trophy}
+          label="Level"
+          value={user?.level ?? "Bronze"}
+          bg="bg-yellow/35 border-yellow/60"
+          iconBg="bg-yellow text-ink"
+        />
+        <PlatformMetric
+          icon={Target}
+          label="XP"
+          value={user?.xp.toLocaleString() ?? "0"}
+          sub="total earned"
+          bg="bg-accent/10 border-accent/25"
+          iconBg="bg-accent text-white"
+        />
         <PlatformMetric
           icon={Flame}
           label="Streak"
           value={`${user?.streakCurrent ?? 0}`}
           sub={`best ${user?.streakLongest ?? 0} days`}
-          tone="text-warning"
+          bg="bg-pink/30 border-pink/60"
+          iconBg="bg-pink text-ink"
         />
       </div>
 
@@ -186,24 +200,26 @@ function PlatformMetric({
   label,
   value,
   sub,
-  tone = "text-white",
+  bg = "bg-panel border-line",
+  iconBg = "bg-bg-secondary text-ink",
 }: {
   icon: LucideIcon;
   label: string;
   value: string;
   sub?: string;
-  tone?: string;
+  bg?: string;
+  iconBg?: string;
 }) {
   return (
-    <div className="card hover-lift">
+    <div className={`card hover-lift border ${bg}`}>
       <div className="flex items-center justify-between">
-        <span className="card-title">{label}</span>
-        <span className="w-7 h-7 rounded-lg bg-elevated border border-line flex items-center justify-center">
-          <Icon size={13} className="text-muted" />
+        <span className="text-[11px] uppercase tracking-[0.11em] text-ink/70 font-bold">{label}</span>
+        <span className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-sm ${iconBg}`}>
+          <Icon size={15} />
         </span>
       </div>
-      <div className={`font-display text-2xl font-semibold mt-3 tracking-tight ${tone}`}>{value}</div>
-      {sub && <div className="text-muted text-xs mt-1">{sub}</div>}
+      <div className="font-display text-2xl font-bold text-ink mt-3 tracking-tight">{value}</div>
+      {sub && <div className="text-ink/65 text-xs font-medium mt-1">{sub}</div>}
     </div>
   );
 }
@@ -216,7 +232,7 @@ function ConnectCTA() {
         <div className="w-14 h-14 mx-auto rounded-2xl bg-accent/10 text-accent flex items-center justify-center">
           <Link2 size={26} />
         </div>
-        <h2 className="text-white text-2xl font-semibold mt-5 tracking-tight">Connect your LeetCode profile</h2>
+        <h2 className="text-ink text-2xl font-bold mt-5 tracking-tight">Connect your LeetCode profile</h2>
         <p className="text-muted text-sm mt-2 max-w-md mx-auto">
           Unlock your personal dashboard, heatmap, and difficulty analytics by linking a public LeetCode profile.
         </p>

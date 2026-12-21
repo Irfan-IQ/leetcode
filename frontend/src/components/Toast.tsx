@@ -52,32 +52,34 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
   const tone =
     toast.kind === "success"
-      ? "border-accent/30 bg-[#121A16]/95 text-ink"
+      ? "border-easy/35 bg-white text-ink"
       : toast.kind === "error"
-        ? "border-danger/35 bg-[#1a1113]/95 text-danger"
-        : "border-line-strong bg-[#121A16]/95 text-ink";
-  const iconTone =
+        ? "border-danger/35 bg-[#FFF5F5] text-danger"
+        : "border-line-strong bg-white text-ink";
+  const iconBg =
     toast.kind === "success"
-      ? "text-accent"
+      ? "bg-lime text-ink"
       : toast.kind === "error"
-        ? "text-danger"
-        : "text-emerald2";
+        ? "bg-danger/15 text-danger"
+        : "bg-sky/35 text-ink";
   const Icon = toast.kind === "success" ? CheckCircle2 : toast.kind === "error" ? AlertTriangle : Info;
 
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 14, scale: 0.96 }}
+      initial={{ opacity: 0, y: 14, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 8, scale: 0.96 }}
-      transition={{ duration: 0.24, ease: EASE_OBSIDIAN }}
-      className={`pointer-events-auto rounded-xl border px-3.5 py-3 shadow-pop backdrop-blur-xl flex items-start gap-2.5 ${tone}`}
+      exit={{ opacity: 0, y: 8, scale: 0.94 }}
+      transition={{ type: "spring", stiffness: 360, damping: 26, ease: EASE_OBSIDIAN }}
+      className={`pointer-events-auto rounded-2xl border-2 px-3.5 py-3 shadow-pop flex items-center gap-3 ${tone}`}
     >
-      <Icon size={16} className={`mt-0.5 shrink-0 ${iconTone}`} />
-      <div className="flex-1 text-sm leading-snug">{toast.message}</div>
+      <span className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
+        <Icon size={15} />
+      </span>
+      <div className="flex-1 text-sm font-medium leading-snug">{toast.message}</div>
       <button
         onClick={onClose}
-        className="text-muted hover:text-ink transition-colors"
+        className="text-muted hover:text-ink transition-colors p-0.5"
         aria-label="Dismiss notification"
       >
         <X size={14} />

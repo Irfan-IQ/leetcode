@@ -48,7 +48,7 @@ export function DeveloperProfilePage() {
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-white text-2xl font-semibold truncate">{profile.displayName}</h1>
+            <h1 className="text-ink text-2xl font-semibold truncate">{profile.displayName}</h1>
             <span className="text-muted">@{profile.username}</span>
           </div>
           {profile.leetcode && (
@@ -110,7 +110,7 @@ function Stat({
   label,
   value,
   sub,
-  tone = "text-white",
+  tone = "text-ink",
   icon: Icon,
 }: {
   label: string;
@@ -131,7 +131,7 @@ function Stat({
   );
 }
 
-function KV({ label, value, tone = "text-white" }: { label: string; value: string; tone?: string }) {
+function KV({ label, value, tone = "text-ink" }: { label: string; value: string; tone?: string }) {
   return (
     <div>
       <div className={`text-lg font-semibold ${tone}`}>{value}</div>

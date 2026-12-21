@@ -24,16 +24,16 @@ export function StatsGrid({
     suffix?: string;
     sub?: string;
     icon: LucideIcon;
-    tone?: string;
-    iconBg?: string;
+    bg: string;
+    iconBg: string;
   }> = [
     {
       label: "Problems solved",
       value: solved,
       sub: solved !== null && total ? `of ${total.toLocaleString()}` : undefined,
       icon: Target,
-      tone: "text-accent",
-      iconBg: "bg-accent/10 border-accent/20 text-accent",
+      bg: "bg-lime/30 border-lime/60",
+      iconBg: "bg-lime text-ink",
     },
     {
       label: "Acceptance rate",
@@ -42,22 +42,24 @@ export function StatsGrid({
       suffix: "%",
       sub: "accepted / submitted",
       icon: Trophy,
-      iconBg: "bg-emerald2/10 border-emerald2/20 text-emerald2",
+      bg: "bg-sky/25 border-sky/50",
+      iconBg: "bg-sky text-ink",
     },
     {
       label: "Current streak",
       value: streak,
       sub: streak ? "days active" : undefined,
       icon: Flame,
-      tone: "text-warning",
-      iconBg: "bg-warning/10 border-warning/20 text-warning",
+      bg: "bg-coral/20 border-coral/40",
+      iconBg: "bg-coral text-white",
     },
     {
       label: "Contest rating",
       value: contestRating,
       sub: contest?.attended ? `${contest.attended} contests` : undefined,
       icon: Globe2,
-      iconBg: "bg-elevated border-line-strong text-ink/80",
+      bg: "bg-yellow/30 border-yellow/60",
+      iconBg: "bg-yellow text-ink",
     },
   ];
 
@@ -65,21 +67,23 @@ export function StatsGrid({
     <Stagger className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
       {cards.map((c) => (
         <StaggerItem key={c.label}>
-          <div className="card hover-lift h-full">
+          <div className={`card hover-lift h-full border ${c.bg}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="card-title">{c.label}</span>
-              <span className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${c.iconBg}`}>
-                <c.icon size={13} />
+              <span className="text-[11px] uppercase tracking-[0.11em] text-ink/70 font-bold">
+                {c.label}
+              </span>
+              <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${c.iconBg}`}>
+                <c.icon size={15} />
               </span>
             </div>
-            <div className={`stat-value mt-3 ${c.tone ?? "text-ink"}`}>
+            <div className="stat-value mt-3 text-ink">
               {c.value === null ? (
                 "—"
               ) : (
                 <CountUp value={c.value} decimals={c.decimals ?? 0} suffix={c.suffix ?? ""} />
               )}
             </div>
-            {c.sub && <div className="text-muted text-xs mt-1">{c.sub}</div>}
+            {c.sub && <div className="text-ink/65 text-xs font-medium mt-1">{c.sub}</div>}
           </div>
         </StaggerItem>
       ))}

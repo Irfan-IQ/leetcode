@@ -31,7 +31,7 @@ export function ForgotPasswordPage() {
     <AuthShell eyebrow="Account recovery" title="Forgot password" subtitle="Enter your email to generate a password reset link.">
       {submitted ? (
         <div className="space-y-4">
-          <div className="rounded-lg border border-accent/30 bg-accent/10 p-4 text-sm text-slate-200 flex gap-2.5">
+          <div className="rounded-lg border border-accent/30 bg-accent/10 p-4 text-sm text-ink flex gap-2.5">
             <CheckCircle2 size={18} className="text-accent shrink-0 mt-0.5" />
             <span>{submitted}</span>
           </div>

@@ -43,59 +43,56 @@ export function NavBar() {
   ];
 
   return (
-    <nav className="sticky top-0 z-30 border-b border-line bg-bg/75 backdrop-blur-xl">
+    <nav className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
         <Link
           to={user ? "/dashboard" : "/"}
           className="flex items-center gap-2.5 group shrink-0"
         >
-          <Logo size={26} className="transition-transform duration-200 group-hover:scale-105" />
-          <span className="font-display text-ink font-semibold tracking-tight text-[16px]">
+          <Logo size={28} className="transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3" />
+          <span className="font-display text-ink font-bold tracking-tight text-[17px]">
             SastraCode
           </span>
         </Link>
 
         {loading ? (
-          <div className="h-9 w-28 rounded-lg skeleton" />
+          <div className="h-9 w-28 rounded-xl skeleton" />
         ) : user ? (
-          <div className="flex items-center gap-1.5">
-            <div className="flex items-center gap-1 p-1 rounded-xl border border-line bg-bg-secondary/70">
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 p-1 rounded-2xl border border-line bg-bg-secondary">
               {links.map((l) => {
                 const active = pathname === l.to || pathname.startsWith(l.to + "/");
                 return (
                   <Link
                     key={l.to}
                     to={l.to}
-                    className={`relative px-3 h-8 inline-flex items-center gap-1.5 rounded-lg text-[13px] font-medium transition-colors ${
-                      active ? "text-ink" : "text-muted hover:text-ink"
+                    className={`relative px-3.5 h-9 inline-flex items-center gap-1.5 rounded-xl text-[13px] font-semibold transition-colors ${
+                      active ? "text-white" : "text-muted hover:text-ink"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="nav-active-pill"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 rounded-lg bg-elevated border border-line-strong"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-accent shadow-[0_2px_0_0_#5539D8]"
                       />
                     )}
-                    <l.icon
-                      size={14}
-                      className={`relative z-10 ${active ? "text-accent" : ""}`}
-                    />
+                    <l.icon size={14} className="relative z-10" />
                     <span className="relative z-10 hidden sm:inline">{l.label}</span>
                   </Link>
                 );
               })}
             </div>
 
-            <div className="relative ml-1" ref={menuRef}>
+            <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setMenu((m) => !m)}
-                className="h-10 pl-1.5 pr-2.5 inline-flex items-center gap-2 rounded-xl border border-transparent hover:border-line hover:bg-panel/80 transition-all"
+                className="h-10 pl-1.5 pr-2.5 inline-flex items-center gap-2 rounded-2xl border border-transparent hover:border-line hover:bg-bg-secondary transition-all"
                 aria-expanded={menu}
                 aria-label="Account menu"
               >
-                <Avatar user={user} size={28} />
-                <span className="text-ink text-sm font-medium hidden md:inline max-w-[120px] truncate">
+                <Avatar user={user} size={30} />
+                <span className="text-ink text-sm font-semibold hidden md:inline max-w-[120px] truncate">
                   {user.displayName}
                 </span>
                 <ChevronDown
@@ -106,14 +103,14 @@ export function NavBar() {
               <AnimatePresence>
                 {menu && (
                   <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                    initial={{ opacity: 0, y: 6, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.96 }}
                     transition={{ duration: 0.16, ease: EASE_OBSIDIAN }}
-                    className="absolute right-0 mt-2 w-56 rounded-xl border border-line-strong bg-elevated/95 backdrop-blur-xl shadow-pop overflow-hidden"
+                    className="absolute right-0 mt-2 w-56 rounded-2xl border border-line-strong bg-panel shadow-pop overflow-hidden"
                   >
-                    <div className="px-3.5 py-3 border-b border-hairline">
-                      <div className="text-ink text-sm font-semibold truncate">{user.displayName}</div>
+                    <div className="px-4 py-3 border-b border-hairline bg-bg-secondary/60">
+                      <div className="text-ink text-sm font-bold truncate">{user.displayName}</div>
                       <div className="text-muted text-xs truncate font-mono mt-0.5">@{user.username}</div>
                     </div>
                     <div className="p-1.5 space-y-0.5">
@@ -127,7 +124,7 @@ export function NavBar() {
                     <div className="p-1.5 border-t border-hairline">
                       <button
                         onClick={doLogout}
-                        className="w-full text-left px-3 py-2 rounded-lg text-sm text-muted hover:text-danger hover:bg-danger/10 inline-flex items-center gap-2 transition-colors"
+                        className="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-muted hover:text-danger hover:bg-danger/10 inline-flex items-center gap-2 transition-colors"
                       >
                         <LogOut size={14} /> Sign out
                       </button>
@@ -141,13 +138,13 @@ export function NavBar() {
           <div className="flex items-center gap-2 text-sm">
             <Link
               to="/users"
-              className="text-muted hover:text-ink px-3 py-2 rounded-lg hover:bg-panel/70 transition-colors hidden sm:inline"
+              className="text-muted hover:text-ink font-semibold px-3 py-2 rounded-xl hover:bg-bg-secondary transition-colors hidden sm:inline"
             >
               Directory
             </Link>
             <Link
               to="/login"
-              className="text-muted hover:text-ink px-3 py-2 rounded-lg hover:bg-panel/70 transition-colors"
+              className="text-muted hover:text-ink font-semibold px-3 py-2 rounded-xl hover:bg-bg-secondary transition-colors"
             >
               Log in
             </Link>
@@ -176,7 +173,7 @@ function MenuLink({
     <Link
       to={to}
       onClick={onClick}
-      className="px-3 py-2 rounded-lg text-sm text-ink/90 hover:text-ink hover:bg-panel/90 inline-flex items-center gap-2.5 w-full transition-colors"
+      className="px-3 py-2 rounded-xl text-sm font-medium text-ink hover:bg-bg-secondary inline-flex items-center gap-2.5 w-full transition-colors"
     >
       <Icon size={14} className="text-muted" />
       {children}
@@ -197,14 +194,14 @@ export function Avatar({
         src={user.avatarUrl}
         alt={user.displayName}
         style={{ width: size, height: size }}
-        className="rounded-full object-cover border border-line-strong"
+        className="rounded-full object-cover border-2 border-line-strong"
       />
     );
   }
   return (
     <div
       style={{ width: size, height: size }}
-      className="rounded-full bg-accent-grad text-[#080B0A] flex items-center justify-center text-xs font-bold shadow-sm"
+      className="rounded-full bg-yellow border-2 border-ink/10 text-ink flex items-center justify-center text-xs font-bold"
     >
       {user.displayName.charAt(0).toUpperCase()}
     </div>

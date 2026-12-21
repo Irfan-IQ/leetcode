@@ -13,16 +13,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <FadeIn y={10}>
-      <header className="flex items-end justify-between gap-4 flex-wrap pb-2">
+    <FadeIn y={8}>
+      <header className="flex items-end justify-between gap-4 flex-wrap pb-1">
         <div>
           {eyebrow && (
-            <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-accent font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-              {eyebrow}
-            </div>
+            <span className="pill bg-accent/12 text-accent">{eyebrow}</span>
           )}
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-ink tracking-tight mt-1.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight mt-2">
             {title}
           </h1>
           {subtitle && (
@@ -40,7 +37,7 @@ export function PageHeader({
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex items-end justify-between gap-3 mb-3.5">
-      <h2 className="font-display text-base sm:text-lg font-semibold text-ink tracking-tight">
+      <h2 className="font-display text-lg font-bold text-ink tracking-tight">
         {children}
       </h2>
       {aside && <div className="text-muted text-xs">{aside}</div>}

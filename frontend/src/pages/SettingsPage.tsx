@@ -76,7 +76,7 @@ function Inner() {
 
       <form onSubmit={saveProfile} className="card space-y-4">
         <div>
-          <h2 className="text-white font-semibold">Profile</h2>
+          <h2 className="text-ink font-semibold">Profile</h2>
           <p className="text-muted text-xs mt-0.5">Shown on your public developer profile.</p>
         </div>
         <div>
@@ -103,11 +103,11 @@ function Inner() {
       </form>
 
       <div className="card space-y-3">
-        <h2 className="text-white font-semibold">LeetCode connection</h2>
+        <h2 className="text-ink font-semibold">LeetCode connection</h2>
         {leetcodeConnection ? (
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <div className="text-white text-sm flex items-center gap-2">
+              <div className="text-ink text-sm flex items-center gap-2">
                 @{leetcodeConnection.username}
               </div>
               <div className="text-muted text-xs mt-0.5">
@@ -135,7 +135,7 @@ function Inner() {
 
       <form onSubmit={savePassword} className="card space-y-4">
         <div>
-          <h2 className="text-white font-semibold">Password</h2>
+          <h2 className="text-ink font-semibold">Password</h2>
           <p className="text-muted text-xs mt-0.5">Changing your password signs out all other sessions.</p>
         </div>
         <div>
@@ -161,7 +161,7 @@ function Toggle({ checked, onChange, label, sub }: { checked: boolean; onChange:
     <label className="flex items-start gap-3 rounded-md border border-line bg-panel2 p-3 cursor-pointer hover:border-subtle transition">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 accent-accent" />
       <div>
-        <div className="text-white text-sm font-medium">{label}</div>
+        <div className="text-ink text-sm font-medium">{label}</div>
         {sub && <div className="text-muted text-xs">{sub}</div>}
       </div>
     </label>

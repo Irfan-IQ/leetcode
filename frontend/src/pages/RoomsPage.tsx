@@ -121,7 +121,7 @@ function Inner() {
 
       <form onSubmit={doJoinByCode} className="card flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div className="flex-1">
-          <div className="text-white text-sm font-medium">Join with a room code</div>
+          <div className="text-ink text-sm font-medium">Join with a room code</div>
           <div className="text-muted text-xs">Have a 6-character code from a friend? Enter it here.</div>
         </div>
         <div className="flex items-center gap-2">
@@ -153,10 +153,10 @@ function Inner() {
                 {invitations.map((inv) => (
                   <div key={inv.id} className="card flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <div className="text-white font-semibold truncate">{inv.roomName}</div>
+                      <div className="text-ink font-semibold truncate">{inv.roomName}</div>
                       <div className="text-muted text-xs mt-0.5">
                         Invited by {inv.inviter?.displayName ?? "a member"} · Code{" "}
-                        <span className="font-mono text-slate-300">{inv.roomCode}</span>
+                        <span className="font-mono text-ink/80">{inv.roomCode}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -180,7 +180,7 @@ function Inner() {
                 <div className="w-12 h-12 mx-auto rounded-xl bg-accent/10 text-accent flex items-center justify-center">
                   <Swords size={22} />
                 </div>
-                <h3 className="text-white font-semibold mt-4">No rooms yet</h3>
+                <h3 className="text-ink font-semibold mt-4">No rooms yet</h3>
                 <p className="text-muted text-sm mt-1 max-w-sm mx-auto">
                   Create your first room and send the invite link to friends to start competing.
                 </p>
@@ -223,6 +223,21 @@ function Inner() {
   );
 }
 
+const ROOM_ACCENTS = [
+  "border-t-accent",
+  "border-t-coral",
+  "border-t-sky",
+  "border-t-lime",
+  "border-t-yellow",
+  "border-t-pink",
+];
+
+function roomAccent(id: string): string {
+  let sum = 0;
+  for (let i = 0; i < id.length; i++) sum += id.charCodeAt(i);
+  return ROOM_ACCENTS[sum % ROOM_ACCENTS.length];
+}
+
 function RoomCard({ room, isDiscover = false }: { room: RoomSummary; isDiscover?: boolean }) {
   const toast = useToast();
   const [copied, setCopied] = useState(false);
@@ -238,13 +253,13 @@ function RoomCard({ room, isDiscover = false }: { room: RoomSummary; isDiscover?
   }
 
   return (
-    <div className="card hover-lift flex flex-col justify-between gap-4">
+    <div className={`card hover-lift flex flex-col justify-between gap-4 border-t-4 ${roomAccent(room.id)}`}>
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <Link to={`/rooms/${room.id}`} className="text-white font-semibold hover:text-accent transition-colors truncate">
+          <Link to={`/rooms/${room.id}`} className="font-display text-ink text-lg font-bold hover:text-accent transition-colors truncate">
             {room.name}
           </Link>
-          <span className="pill bg-panel2 border border-line text-muted shrink-0">
+          <span className="pill bg-bg-secondary text-ink/75 shrink-0">
             {room.visibility === "private" ? <Lock size={10} /> : <Globe size={10} />}
             {room.myRole === "owner" ? "Owner" : room.visibility}
           </span>
@@ -253,11 +268,11 @@ function RoomCard({ room, isDiscover = false }: { room: RoomSummary; isDiscover?
       </div>
 
       <div className="space-y-3">
-        <div className="flex items-center justify-between text-xs text-muted">
+        <div className="flex items-center justify-between text-xs text-muted font-medium">
           <span className="inline-flex items-center gap-1">
             <Users size={12} /> {room.memberCount ?? 0} / {room.maxMembers}
           </span>
-          <span className="font-mono text-slate-300">{room.code}</span>
+          <span className="font-mono text-ink font-semibold bg-bg-secondary px-2 py-0.5 rounded-md">{room.code}</span>
         </div>
 
         <div className="flex items-center gap-2">

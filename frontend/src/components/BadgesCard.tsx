@@ -23,7 +23,7 @@ export function BadgesCard({ badges }: { badges: Badge[] }) {
     <div className="card">
       <div className="flex items-center justify-between mb-4">
         <h2 className="card-title">Badges</h2>
-        <span className="text-subtle text-xs font-mono">{badges.length}</span>
+        <span className="pill bg-yellow/40 text-ink font-mono">{badges.length}</span>
       </div>
       <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3">
         {badges.map((b) => {
@@ -32,16 +32,16 @@ export function BadgesCard({ badges }: { badges: Badge[] }) {
             <div
               key={b.id}
               title={b.hoverText || b.displayName || b.name}
-              className="rounded-xl border border-hairline bg-bg-secondary/70 p-3 flex flex-col items-center gap-2 hover:border-line-strong transition-colors"
+              className="rounded-2xl border border-line bg-bg-secondary/70 p-3 flex flex-col items-center gap-2 hover:border-accent/40 hover:-translate-y-0.5 transition-all"
             >
               {url ? (
                 <img src={url} alt={b.name} className="w-11 h-11 object-contain" />
               ) : (
-                <div className="w-11 h-11 rounded-lg bg-elevated border border-line flex items-center justify-center text-muted">
+                <div className="w-11 h-11 rounded-xl bg-yellow/40 flex items-center justify-center text-ink">
                   <Award size={20} />
                 </div>
               )}
-              <span className="text-[11px] text-muted text-center leading-tight line-clamp-2">
+              <span className="text-[11px] font-medium text-ink/80 text-center leading-tight line-clamp-2">
                 {b.displayName || b.name}
               </span>
             </div>

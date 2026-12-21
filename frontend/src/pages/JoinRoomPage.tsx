@@ -42,7 +42,7 @@ export function JoinRoomPage() {
       <main className="max-w-lg mx-auto px-4 py-20">
         <div className="card text-center space-y-3 py-10">
           <AlertCircle className="mx-auto text-red-400" size={28} />
-          <h1 className="text-white text-xl font-semibold">Invite link unavailable</h1>
+          <h1 className="text-ink text-xl font-semibold">Invite link unavailable</h1>
           <p className="text-muted text-sm">{error}</p>
           <Link to="/rooms" className="btn-ghost inline-flex mt-2">
             Go to Rooms
@@ -74,30 +74,30 @@ export function JoinRoomPage() {
         </div>
 
         <div>
-          <h1 className="text-white text-2xl font-semibold tracking-tight">{room.name}</h1>
+          <h1 className="text-ink text-2xl font-semibold tracking-tight">{room.name}</h1>
           {room.description && <p className="text-muted text-sm mt-1.5">{room.description}</p>}
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-xs">
           <div className="rounded-lg border border-line bg-panel2 p-3">
             <div className="text-muted">Owner</div>
-            <div className="text-white font-medium mt-0.5">{room.owner?.displayName ?? "—"}</div>
+            <div className="text-ink font-medium mt-0.5">{room.owner?.displayName ?? "—"}</div>
           </div>
           <div className="rounded-lg border border-line bg-panel2 p-3">
             <div className="text-muted">Members</div>
-            <div className="text-white font-medium mt-0.5 inline-flex items-center gap-1">
+            <div className="text-ink font-medium mt-0.5 inline-flex items-center gap-1">
               <Users size={12} /> {room.memberCount} / {room.maxMembers}
             </div>
           </div>
           <div className="rounded-lg border border-line bg-panel2 p-3">
             <div className="text-muted">Competitions</div>
-            <div className="text-white font-medium mt-0.5 capitalize">
+            <div className="text-ink font-medium mt-0.5 capitalize">
               {room.competitionType === "both" ? "Daily & Weekly" : room.competitionType}
             </div>
           </div>
           <div className="rounded-lg border border-line bg-panel2 p-3">
             <div className="text-muted">Timezone</div>
-            <div className="text-white font-medium mt-0.5">{room.timezone}</div>
+            <div className="text-ink font-medium mt-0.5">{room.timezone}</div>
           </div>
         </div>
 

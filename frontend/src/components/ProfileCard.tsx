@@ -10,31 +10,27 @@ export function ProfileCard({ profile }: { profile: Profile | null }) {
     );
   }
   return (
-    <div className="card overflow-hidden">
-      <div
-        className="absolute -top-16 -right-16 w-64 h-64 rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(182,243,107,0.06) 0%, transparent 70%)" }}
-      />
+    <div className="card overflow-hidden bg-panel">
       <div className="relative flex flex-col sm:flex-row gap-5 items-start sm:items-center">
         {profile.avatar ? (
           <img
             src={profile.avatar}
             alt={profile.username}
-            className="w-20 h-20 rounded-2xl object-cover border border-line-strong shrink-0"
+            className="w-20 h-20 rounded-2xl object-cover border-2 border-accent/25 shrink-0"
           />
         ) : (
-          <div className="w-20 h-20 rounded-2xl bg-accent-grad text-[#080B0A] flex items-center justify-center font-display text-2xl font-bold shrink-0">
+          <div className="w-20 h-20 rounded-2xl bg-accent-grad text-white flex items-center justify-center font-display text-3xl font-bold shrink-0 shadow-sm">
             {profile.username.charAt(0).toUpperCase()}
           </div>
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
-            <h2 className="font-display text-xl sm:text-2xl font-semibold text-ink tracking-tight truncate">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-tight truncate">
               {profile.realName || profile.username}
             </h2>
-            <span className="text-muted text-sm font-mono">@{profile.username}</span>
+            <span className="pill bg-bg-secondary text-muted font-mono">@{profile.username}</span>
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted font-medium">
             {profile.country && <Meta icon={MapPin}>{profile.country}</Meta>}
             {profile.company && <Meta icon={Building2}>{profile.company}</Meta>}
             {profile.school && <Meta icon={GraduationCap}>{profile.school}</Meta>}
@@ -66,7 +62,7 @@ export function ProfileCard({ profile }: { profile: Profile | null }) {
 function Meta({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <Icon size={12} className="text-subtle" /> {children}
+      <Icon size={12} className="text-accent" /> {children}
     </span>
   );
 }
@@ -77,7 +73,7 @@ function IconLink({ href, icon: Icon }: { href: string; icon: LucideIcon }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="w-8 h-8 rounded-lg border border-line bg-bg-secondary text-muted hover:text-accent hover:border-line-strong inline-flex items-center justify-center transition-colors"
+      className="w-8 h-8 rounded-xl border border-line-strong bg-bg-secondary text-ink/70 hover:text-accent hover:border-accent/40 inline-flex items-center justify-center transition-colors"
     >
       <Icon size={14} />
     </a>

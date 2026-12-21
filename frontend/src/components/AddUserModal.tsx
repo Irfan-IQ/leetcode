@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { X, UserPlus, Loader2 } from "lucide-react";
 import { usersApi } from "@/lib/usersApi";
 import { useToast } from "./Toast";
-import { EASE_OBSIDIAN } from "./Motion";
 
 export function AddUserModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
   const [username, setUsername] = useState("");
@@ -37,28 +36,28 @@ export function AddUserModal({ onClose, onAdded }: { onClose: () => void; onAdde
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#080B0A]/80 backdrop-blur-md p-4"
+      transition={{ duration: 0.16 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 backdrop-blur-sm p-4"
       role="dialog"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        initial={{ opacity: 0, scale: 0.94, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.24, ease: EASE_OBSIDIAN }}
+        transition={{ type: "spring", stiffness: 360, damping: 26 }}
         className="card-elevated w-full max-w-md relative shadow-pop"
       >
         <button
-          className="absolute right-4 top-4 text-muted hover:text-ink transition p-1 rounded-md hover:bg-panel"
+          className="absolute right-4 top-4 text-muted hover:text-ink transition p-1.5 rounded-xl hover:bg-bg-secondary"
           onClick={onClose}
           aria-label="Close"
         >
           <X size={16} />
         </button>
-        <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 text-accent flex items-center justify-center">
-          <UserPlus size={18} />
+        <div className="w-11 h-11 rounded-2xl bg-sky/35 text-ink flex items-center justify-center">
+          <UserPlus size={20} />
         </div>
-        <h2 className="font-display text-ink text-lg font-semibold mt-3.5 tracking-tight">
+        <h2 className="font-display text-ink text-xl font-bold mt-4 tracking-tight">
           Add a LeetCode user
         </h2>
         <p className="text-muted text-sm mt-1">

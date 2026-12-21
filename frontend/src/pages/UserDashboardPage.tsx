@@ -54,7 +54,7 @@ export function UserDashboardPage() {
     return (
       <main className="max-w-6xl mx-auto p-4 md:p-6">
         <div className="card">
-          <h1 className="text-xl text-white font-semibold flex items-center gap-2">
+          <h1 className="text-xl text-ink font-semibold flex items-center gap-2">
             <AlertCircle className="text-red-400" size={18} /> Cannot load dashboard
           </h1>
           <p className="text-muted mt-2">{error}</p>
@@ -71,7 +71,7 @@ export function UserDashboardPage() {
   return (
     <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
       <header className="flex items-center justify-between gap-3 flex-wrap">
-        <Link to="/users" className="text-muted hover:text-white text-sm inline-flex items-center gap-1">
+        <Link to="/users" className="text-muted hover:text-ink text-sm inline-flex items-center gap-1">
           <ArrowLeft size={14} /> Directory
         </Link>
         <div className="flex items-center gap-3">
@@ -81,7 +81,7 @@ export function UserDashboardPage() {
           <button
             onClick={doSync}
             disabled={syncing}
-            className="inline-flex items-center gap-1 rounded-md bg-panel border border-line hover:border-muted px-3 py-1.5 text-sm text-white disabled:opacity-60"
+            className="inline-flex items-center gap-1 rounded-md bg-panel border border-line hover:border-muted px-3 py-1.5 text-sm text-ink disabled:opacity-60"
           >
             {syncing ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Sync
           </button>
