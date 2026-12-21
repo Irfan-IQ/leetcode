@@ -1,0 +1,96 @@
+// Prisma schema — multi-user LeetCode directory.
+// Dev uses SQLite for zero-setup. For Postgres, change `provider` to "postgresql"
+// and set DATABASE_URL to a postgres connection string.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model LeetCodeUser {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  realName     String?
+  avatar       String?
+  country      String?
+  ranking      Int?
+  reputation   Int?
+  lastSyncedAt DateTime?
+  syncStatus   String?   // "ok" | "error" | "pending"
+  syncError    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  statistics UserStatistics?
+  activity   UserActivity[]
+  badges     UserBadge[]
+
+  @@index([ranking])
+}
+
+model UserStatistics {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  totalSolved          Int      @default(0)
+  easySolved           Int      @default(0)
+  mediumSolved         Int      @default(0)
+  hardSolved           Int      @default(0)
+  totalEasy            Int      @default(0)
+  totalMedium          Int      @default(0)
+  totalHard            Int      @default(0)
+  totalSubmissions     Int      @default(0)
+  acceptedSubmissions  Int      @default(0)
+  acceptanceRate       Float?
+  contestRating        Float?
+  contestsAttended     Int?
+  globalRanking        Int?
+  topPercentage        Float?
+  updatedAt            DateTime @updatedAt
+
+  user LeetCodeUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserActivity {
+  id               String   @id @default(cuid())
+  userId           String
+  activityDate     String   // YYYY-MM-DD UTC
+  submissionCount  Int
+
+  user LeetCodeUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, activityDate])
+  @@index([userId, activityDate])
+}
+
+model UserBadge {
+  id           String   @id @default(cuid())
+  userId       String
+  externalId   String
+  name         String
+  displayName  String?
+  icon         String?
+  description  String?
+  category     String?
+  earnedAt     DateTime?
+
+  user LeetCodeUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, externalId])
+  @@index([userId])
+}
+
+model SyncLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  username   String?
+  status     String   // "ok" | "error"
+  message    String?
+  durationMs Int?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
