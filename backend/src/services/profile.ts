@@ -1,9 +1,15 @@
-import { gql } from "../graphql/client";
+import { gql, GraphQLError } from "../graphql/client";
 import { MATCHED_USER_QUERY, MatchedUserRaw } from "../graphql/queries/matchedUser";
 import { Profile } from "../types";
 
 export async function fetchProfile(username: string): Promise<Profile | null> {
-  const data = await gql<MatchedUserRaw>(MATCHED_USER_QUERY, { username });
+  let data: MatchedUserRaw;
+  try {
+    data = await gql<MatchedUserRaw>(MATCHED_USER_QUERY, { username });
+  } catch (err) {
+    if (err instanceof GraphQLError && /does not exist/i.test(err.message)) return null;
+    throw err;
+  }
   const u = data.matchedUser;
   if (!u) return null;
   const p = u.profile;

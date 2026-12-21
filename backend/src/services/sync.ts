@@ -10,6 +10,17 @@ import { HttpError } from "../graphql/client";
 
 const limit = createLimiter(config.syncConcurrency);
 
+function parseBadgeDate(raw: string | null): Date | null {
+  if (!raw) return null;
+  const asNumber = Number(raw);
+  if (Number.isFinite(asNumber) && asNumber > 0) {
+    const d = new Date(asNumber * 1000);
+    if (!isNaN(d.getTime())) return d;
+  }
+  const d = new Date(raw);
+  return isNaN(d.getTime()) ? null : d;
+}
+
 async function withRetry<T>(label: string, fn: () => Promise<T>): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 0; attempt < config.syncRetryLimit; attempt++) {
@@ -169,7 +180,7 @@ async function syncOne({ username, userId }: { username?: string; userId?: strin
               icon: b.icon,
               description: b.hoverText,
               category: b.category,
-              earnedAt: b.earnedAt ? new Date(Number(b.earnedAt) * 1000) : null,
+              earnedAt: parseBadgeDate(b.earnedAt),
             },
             update: {
               name: b.name,
