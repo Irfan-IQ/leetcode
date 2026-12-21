@@ -5,6 +5,8 @@ import { DirectoryUser, usersApi } from "@/lib/usersApi";
 import { UserCard } from "@/components/UserCard";
 import { AddUserModal } from "@/components/AddUserModal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { PageHeader } from "@/components/PageHeader";
+import { useToast } from "@/components/Toast";
 
 type Sort = "solved" | "ranking" | "recent";
 
@@ -16,17 +18,16 @@ export default function UsersPage() {
   const [removing, setRemoving] = useState<DirectoryUser | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
   const [refreshAll, setRefreshAll] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   const load = useCallback(async () => {
     try {
-      setError(null);
       const { users } = await usersApi.list(q, sort);
       setUsers(users);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "load failed");
+      toast.error(e instanceof Error ? e.message : "load failed");
     }
-  }, [q, sort]);
+  }, [q, sort, toast]);
 
   useEffect(() => {
     load();
@@ -37,18 +38,24 @@ export default function UsersPage() {
     setRemovingBusy(true);
     try {
       await usersApi.remove(removing.id);
+      toast.success(`Removed @${removing.username}`);
       setRemoving(null);
       load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "remove failed");
     } finally {
       setRemovingBusy(false);
     }
   }
 
   async function syncAll() {
-    if (!users) return;
+    if (!users || users.length === 0) return;
     setRefreshAll(true);
     try {
-      await Promise.allSettled(users.map((u) => usersApi.sync(u.id)));
+      const results = await Promise.allSettled(users.map((u) => usersApi.sync(u.id)));
+      const fails = results.filter((r) => r.status === "rejected" || (r.status === "fulfilled" && !r.value.ok));
+      if (fails.length) toast.error(`${fails.length} user(s) failed to sync`);
+      else toast.success(`Synced ${users.length} user${users.length === 1 ? "" : "s"}`);
       await load();
     } finally {
       setRefreshAll(false);
@@ -56,64 +63,63 @@ export default function UsersPage() {
   }
 
   return (
-    <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
-      <header className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-white text-xl font-semibold flex items-center gap-2">
-            <UsersIcon size={18} /> User Directory
-          </h1>
-          <p className="text-muted text-sm">Multiple LeetCode profiles, synced on demand.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={syncAll}
-            disabled={refreshAll || !users || users.length === 0}
-            className="inline-flex items-center gap-1 rounded-md bg-panel border border-line hover:border-muted px-3 py-2 text-sm text-white disabled:opacity-60"
-          >
-            {refreshAll ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Sync all
-          </button>
-          <button
-            onClick={() => setShowAdd(true)}
-            className="inline-flex items-center gap-1 rounded-md bg-accent text-black px-3 py-2 text-sm font-medium"
-          >
-            <UserPlus size={14} /> Add user
-          </button>
-        </div>
-      </header>
+    <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 space-y-6">
+      <PageHeader
+        eyebrow="Directory"
+        title="LeetCode profiles"
+        subtitle="Follow multiple public LeetCode profiles in one place. Each is synced on demand or on a schedule."
+        actions={
+          <>
+            <button
+              onClick={syncAll}
+              disabled={refreshAll || !users || users.length === 0}
+              className="btn-ghost"
+            >
+              {refreshAll ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Sync all
+            </button>
+            <button onClick={() => setShowAdd(true)} className="btn-primary">
+              <UserPlus size={14} /> Add user
+            </button>
+          </>
+        }
+      />
 
       <div className="flex items-center gap-2 flex-wrap">
         <label className="relative flex-1 min-w-[220px]">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name or handle"
-            className="w-full rounded-md bg-panel2 border border-line focus:border-accent outline-none pl-9 pr-3 py-2 text-white placeholder:text-muted"
+            placeholder="Search by name or handle…"
+            className="input pl-9"
           />
         </label>
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as Sort)}
-          className="rounded-md bg-panel2 border border-line text-white px-3 py-2 text-sm"
+          className="input max-w-[200px]"
         >
-          <option value="solved">Sort: most solved</option>
-          <option value="ranking">Sort: best ranking</option>
-          <option value="recent">Sort: recently added</option>
+          <option value="solved">Most solved</option>
+          <option value="ranking">Best ranking</option>
+          <option value="recent">Recently added</option>
         </select>
       </div>
-
-      {error && <div className="card text-red-400 text-sm">{error}</div>}
 
       {users === null ? (
         <SkeletonGrid />
       ) : users.length === 0 ? (
         <EmptyState onAdd={() => setShowAdd(true)} />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {users.map((u) => (
-            <UserCard key={u.id} user={u} onChange={load} onRemoveRequest={setRemoving} />
-          ))}
-        </div>
+        <>
+          <div className="text-muted text-xs">
+            {users.length} user{users.length === 1 ? "" : "s"}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {users.map((u) => (
+              <UserCard key={u.id} user={u} onChange={load} onRemoveRequest={setRemoving} />
+            ))}
+          </div>
+        </>
       )}
 
       {showAdd && <AddUserModal onClose={() => setShowAdd(false)} onAdded={load} />}
@@ -136,13 +142,13 @@ function SkeletonGrid() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="card animate-pulse space-y-3">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-xl bg-panel2" />
+            <div className="w-12 h-12 rounded-xl bg-panel2" />
             <div className="flex-1 space-y-2">
               <div className="h-3 bg-panel2 rounded w-2/3" />
               <div className="h-2 bg-panel2 rounded w-1/2" />
             </div>
           </div>
-          <div className="h-8 bg-panel2 rounded" />
+          <div className="h-10 bg-panel2 rounded" />
           <div className="h-6 bg-panel2 rounded" />
         </div>
       ))}
@@ -152,14 +158,15 @@ function SkeletonGrid() {
 
 function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
-    <div className="card text-center py-12">
-      <UsersIcon size={32} className="mx-auto text-muted" />
-      <h3 className="text-white font-medium mt-3">No users yet</h3>
-      <p className="text-muted text-sm mt-1">Add a LeetCode profile to populate the directory.</p>
-      <button
-        onClick={onAdd}
-        className="mt-4 inline-flex items-center gap-1 rounded-md bg-accent text-black px-4 py-2 text-sm font-medium"
-      >
+    <div className="card text-center py-14">
+      <div className="w-12 h-12 mx-auto rounded-xl bg-accent/10 text-accent flex items-center justify-center">
+        <UsersIcon size={22} />
+      </div>
+      <h3 className="text-white font-semibold mt-4">No users yet</h3>
+      <p className="text-muted text-sm mt-1 max-w-sm mx-auto">
+        Add a public LeetCode profile to start tracking stats, activity and badges.
+      </p>
+      <button onClick={onAdd} className="btn-primary mt-5">
         <UserPlus size={14} /> Add user
       </button>
     </div>

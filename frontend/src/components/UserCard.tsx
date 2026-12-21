@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { RefreshCw, Trash2, ExternalLink, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { RefreshCw, Trash2, AlertCircle, CheckCircle2, Loader2, MoreVertical, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { DirectoryUser, usersApi } from "@/lib/usersApi";
+import { useToast } from "./Toast";
 
 function timeAgo(iso: string | null): string {
   if (!iso) return "never";
@@ -24,100 +25,98 @@ export function UserCard({
   onRemoveRequest: (u: DirectoryUser) => void;
 }) {
   const [syncing, setSyncing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   async function doSync() {
     setSyncing(true);
-    setError(null);
     try {
       const res = await usersApi.sync(user.id);
-      if (!res.ok) setError(res.error || "sync failed");
+      if (!res.ok) toast.error(res.error || "Sync failed");
+      else toast.success(`Synced @${user.username}`);
       onChange();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "sync failed");
+      toast.error(e instanceof Error ? e.message : "sync failed");
     } finally {
       setSyncing(false);
     }
   }
 
   const s = user.statistics;
-  const statusIcon =
+  const statusBadge =
     user.syncStatus === "error" ? (
-      <AlertCircle size={14} className="text-red-400" />
+      <span className="pill bg-red-500/15 text-red-400" title={user.syncError ?? undefined}>
+        <AlertCircle size={10} /> Error
+      </span>
     ) : user.syncStatus === "pending" ? (
-      <Loader2 size={14} className="text-amber-400 animate-spin" />
+      <span className="pill bg-amber-500/15 text-amber-400"><Loader2 size={10} className="animate-spin" /> Syncing</span>
     ) : (
-      <CheckCircle2 size={14} className="text-green-400" />
+      <span className="pill bg-accent/10 text-accent"><CheckCircle2 size={10} /> Synced</span>
     );
 
   return (
-    <div className="card flex flex-col gap-4">
-      <div className="flex items-center gap-4">
+    <div className="card hover-lift group">
+      <div className="flex items-center gap-3">
         {user.avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.avatar} alt={user.username} className="w-14 h-14 rounded-xl object-cover border border-line" />
+          <img src={user.avatar} alt={user.username} className="w-12 h-12 rounded-xl object-cover border border-line" />
         ) : (
-          <div className="w-14 h-14 rounded-xl bg-panel2 border border-line" />
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-accent/20 to-cyan-500/10 border border-line flex items-center justify-center text-accent font-semibold">
+            {user.username.charAt(0).toUpperCase()}
+          </div>
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <Link href={`/users/${user.id}`} className="text-white font-semibold truncate hover:text-accent">
+            <Link href={`/users/${user.id}`} className="text-white font-semibold truncate hover:text-accent transition-colors">
               {user.realName || user.username}
             </Link>
-            {statusIcon}
+            {statusBadge}
           </div>
-          <div className="text-muted text-sm truncate">
+          <div className="text-muted text-xs truncate">
             @{user.username}
             {user.country ? ` · ${user.country}` : ""}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-2 text-center">
-        <Stat label="Solved" value={s ? s.totalSolved.toLocaleString() : "—"} />
-        <Stat label="Easy" value={s ? s.easySolved.toString() : "—"} tone="text-easy" />
-        <Stat label="Med" value={s ? s.mediumSolved.toString() : "—"} tone="text-medium" />
-        <Stat label="Hard" value={s ? s.hardSolved.toString() : "—"} tone="text-hard" />
+      <div className="mt-4 grid grid-cols-4 gap-2">
+        <Metric label="Solved" value={s ? s.totalSolved.toLocaleString() : "—"} tone="text-white" />
+        <Metric label="Easy" value={s ? s.easySolved.toString() : "—"} tone="text-easy" />
+        <Metric label="Med" value={s ? s.mediumSolved.toString() : "—"} tone="text-medium" />
+        <Metric label="Hard" value={s ? s.hardSolved.toString() : "—"} tone="text-hard" />
       </div>
 
-      <div className="flex items-center justify-between text-xs text-muted">
+      <div className="mt-4 flex items-center justify-between text-[11px] text-muted">
         <span>Rank {user.ranking !== null ? `#${user.ranking.toLocaleString()}` : "—"}</span>
         <span>Synced {timeAgo(user.lastSyncedAt)}</span>
       </div>
 
-      {error && <div className="text-xs text-red-400">{error}</div>}
-
-      <div className="flex items-center gap-2">
+      <div className="mt-4 flex items-center gap-2">
         <Link
           href={`/users/${user.id}`}
-          className="flex-1 inline-flex items-center justify-center gap-1 rounded-md bg-accent/20 text-accent hover:bg-accent/30 px-3 py-1.5 text-sm font-medium"
+          className="flex-1 inline-flex items-center justify-center gap-1 rounded-md bg-panel2 border border-line hover:border-accent hover:text-accent text-slate-200 px-3 py-1.5 text-sm transition"
         >
-          View <ExternalLink size={12} />
+          View <ArrowUpRight size={12} />
         </Link>
-        <button
-          onClick={doSync}
-          disabled={syncing}
-          className="inline-flex items-center gap-1 rounded-md bg-panel2 border border-line hover:border-muted px-3 py-1.5 text-sm text-white disabled:opacity-60"
-        >
-          <RefreshCw size={12} className={syncing ? "animate-spin" : ""} /> Sync
+        <button onClick={doSync} disabled={syncing} className="btn-ghost px-2.5" title="Sync">
+          <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
         </button>
         <button
           onClick={() => onRemoveRequest(user)}
-          className="inline-flex items-center gap-1 rounded-md bg-red-500/10 text-red-400 hover:bg-red-500/20 px-3 py-1.5 text-sm"
+          className="btn-ghost px-2.5 hover:text-red-400 hover:border-red-500/40"
           aria-label="Remove"
         >
-          <Trash2 size={12} />
+          <Trash2 size={14} />
         </button>
       </div>
     </div>
   );
 }
 
-function Stat({ label, value, tone = "text-white" }: { label: string; value: string; tone?: string }) {
+function Metric({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
     <div>
-      <div className={`text-base font-semibold ${tone}`}>{value}</div>
-      <div className="text-[10px] uppercase tracking-wide text-muted">{label}</div>
+      <div className={`text-base font-semibold tabular-nums ${tone}`}>{value}</div>
+      <div className="text-[10px] uppercase tracking-wider text-subtle">{label}</div>
     </div>
   );
 }
