@@ -39,10 +39,11 @@ export default async function Page({
     return (
       <main className="max-w-6xl mx-auto p-6">
         <div className="card">
-          <h1 className="text-xl text-white font-semibold">Dashboard unavailable</h1>
+          <h1 className="text-xl text-white font-semibold">Personal dashboard unavailable</h1>
           <p className="text-muted mt-2">{data.error}</p>
           <p className="text-muted mt-2 text-sm">
             Set <code>LEETCODE_USERNAME</code> on the backend or pass <code>?user=&lt;username&gt;</code>.
+            Or head to <a href="/users" className="text-accent">the directory</a> to manage multiple profiles.
           </p>
         </div>
       </main>
