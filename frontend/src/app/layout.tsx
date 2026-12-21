@@ -4,7 +4,7 @@ import { NavBar } from "@/components/NavBar";
 import { AuthProvider } from "@/lib/authContext";
 
 export const metadata: Metadata = {
-  title: "Coda — LeetCode Analytics",
+  title: "SastraCode — LeetCode Analytics",
   description: "Multi-user LeetCode analytics platform",
 };
 

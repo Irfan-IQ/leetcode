@@ -1,4 +1,4 @@
-# LeetCode Analytics Dashboard
+# SastraCode — LeetCode Analytics Platform
 
 A personal LeetCode analytics dashboard. The backend proxies LeetCode's public GraphQL endpoint (`POST https://leetcode.com/graphql`); the frontend renders stats, charts, heatmap, recent submissions, contest standing, and badges.
 

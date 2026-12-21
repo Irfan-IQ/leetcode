@@ -31,7 +31,7 @@ export default function LoginPage() {
     <main className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
       <div className="card w-full max-w-md">
         <h1 className="text-white text-xl font-semibold">Welcome back</h1>
-        <p className="text-muted text-sm mt-1">Log in to your Coda account.</p>
+        <p className="text-muted text-sm mt-1">Log in to your SastraCode account.</p>
         <form onSubmit={submit} className="mt-5 space-y-4">
           <div>
             <label className="label">Email or username</label>

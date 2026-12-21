@@ -18,7 +18,7 @@ export function NavBar() {
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
         <Link href={user ? "/dashboard" : "/"} className="text-white font-semibold text-lg inline-flex items-center gap-2">
           <Terminal size={18} className="text-accent" />
-          <span>Coda</span>
+          <span>SastraCode</span>
           <span className="text-muted text-xs font-normal hidden sm:inline">LeetCode analytics</span>
         </Link>
 
