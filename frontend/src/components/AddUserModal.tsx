@@ -27,7 +27,7 @@ export function AddUserModal({ onClose, onAdded }: { onClose: () => void; onAdde
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog">
-      <div className="card w-full max-w-md relative animate-in fade-in zoom-in">
+      <div className="card w-full max-w-md relative">
         <button className="absolute right-4 top-4 text-muted hover:text-white" onClick={onClose} aria-label="Close">
           <X size={16} />
         </button>
