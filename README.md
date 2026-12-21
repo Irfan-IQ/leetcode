@@ -84,6 +84,35 @@ Entities: `LeetCodeUser`, `UserStatistics`, `UserActivity` (unique per user + da
 - `/users` — directory with search, sort, Add User modal, per-card sync & remove, Sync-all, skeletons, empty state.
 - `/users/:id` — per-user dashboard reusing the Phase 1 components. All data is scoped to the internal user id.
 
+## Phase 3A — Platform accounts and LeetCode connection
+
+### What's new
+
+- Platform accounts: email + username + bcrypt-hashed password, cookie-backed sessions, log in / log out, profile update, password change.
+- Connect LeetCode: preview a profile via GraphQL, claim a username, optional **bio-token ownership verification** (we issue a token, you paste it into your LeetCode "About me", we re-read it — no password ever asked).
+- Developer profile: XP, level, rating, streaks, LeetCode stats, matches scaffold. Lives at `/u/[username]`.
+- Routes: `/` landing, `/login`, `/register`, `/dashboard`, `/onboarding/connect`, `/settings`, `/users`, `/users/[id]`, `/u/[username]`.
+
+### API
+
+- `POST /api/auth/register` `{displayName,email,username,password}` → session cookie set, 201.
+- `POST /api/auth/login` `{identifier,password}` — identifier is email or username.
+- `POST /api/auth/logout` — invalidates current session.
+- `GET /api/auth/me` — returns current user + LeetCode connection, or `{user:null}`.
+- `PATCH /api/account/profile`, `POST /api/account/password` (invalidates all other sessions).
+- `GET /api/leetcode/preview?username=` — fetch preview without saving.
+- `POST /api/leetcode/connect` `{username}` — claim; adds to directory + triggers sync.
+- `POST /api/leetcode/verify/token` — issue a verification token.
+- `POST /api/leetcode/verify` — confirm the token is now in LeetCode About Me.
+- `DELETE /api/leetcode/connect` — disconnect.
+- `GET /api/developers`, `GET /api/developers/:id`, `GET /api/developers/by-username/:username`.
+
+### Not in 3A (in later phases)
+
+- Friends, requests, notifications — 3B.
+- Daily challenges, XP transactions, achievements — 3C.
+- 1v1 matches, rooms, websockets, rankings, Elo — 3D.
+
 ## Notes
 
 - No credentials or cookies are used; only public profile data via GraphQL.
