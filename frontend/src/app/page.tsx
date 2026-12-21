@@ -1,90 +1,60 @@
-import { headers } from "next/headers";
-import { RefreshCw } from "lucide-react";
-import { DashboardPayload } from "@/lib/types";
-import { ProfileCard } from "@/components/ProfileCard";
-import { StatsGrid } from "@/components/StatsGrid";
-import { DifficultyChart } from "@/components/DifficultyChart";
-import { Heatmap } from "@/components/Heatmap";
-import { RecentList } from "@/components/RecentList";
-import { ContestCard } from "@/components/ContestCard";
-import { BadgesCard } from "@/components/BadgesCard";
+"use client";
+import Link from "next/link";
+import { ArrowRight, Users, LineChart, Trophy, Terminal } from "lucide-react";
+import { useAuth } from "@/lib/authContext";
 
-export const dynamic = "force-dynamic";
+export default function LandingPage() {
+  const { user, loading } = useAuth();
+  const primaryHref = loading ? "/" : user ? "/dashboard" : "/register";
+  const primaryLabel = loading ? "…" : user ? "Open dashboard" : "Create your account";
 
-async function loadDashboard(username?: string): Promise<DashboardPayload | { error: string }> {
-  const backend = process.env.BACKEND_URL || "http://localhost:4000";
-  const path = username ? `/api/dashboard/${encodeURIComponent(username)}` : "/api/dashboard";
-  try {
-    const res = await fetch(`${backend}${path}`, { cache: "no-store" });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      return { error: body.error || `Backend returned ${res.status}` };
-    }
-    return (await res.json()) as DashboardPayload;
-  } catch (err) {
-    return { error: err instanceof Error ? err.message : "backend unreachable" };
-  }
+  return (
+    <main>
+      <section className="max-w-5xl mx-auto px-4 md:px-6 pt-20 pb-16 text-center">
+        <div className="inline-flex items-center gap-2 pill bg-accent/10 text-accent mb-6">
+          <Terminal size={12} /> Phase 3 — Social coding platform
+        </div>
+        <h1 className="text-white text-4xl md:text-5xl font-semibold tracking-tight">
+          Your LeetCode progress,<br />connected to your friends.
+        </h1>
+        <p className="text-muted mt-5 max-w-xl mx-auto">
+          Track statistics, compare profiles, run coding matches, and climb rankings. Public LeetCode data, your private directory.
+        </p>
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <Link href={primaryHref} className="btn-primary">
+            {primaryLabel} <ArrowRight size={14} />
+          </Link>
+          <Link href="/users" className="btn-ghost">Browse directory</Link>
+        </div>
+      </section>
+
+      <section className="max-w-5xl mx-auto px-4 md:px-6 pb-20 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Feature
+          icon={LineChart}
+          title="Real LeetCode data"
+          body="Pulled directly from LeetCode's public GraphQL. No scraping, no mocks."
+        />
+        <Feature
+          icon={Users}
+          title="Multi-user directory"
+          body="Track anyone with a public profile. Sort by solved, ranking or recently added."
+        />
+        <Feature
+          icon={Trophy}
+          title="Compete & earn XP"
+          body="Daily challenges, 1v1 matches, rooms and rankings. Rolling out in stages."
+        />
+      </section>
+    </main>
+  );
 }
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: { user?: string };
-}) {
-  const username = searchParams.user || process.env.NEXT_PUBLIC_DEFAULT_USERNAME;
-  const data = await loadDashboard(username);
-  headers(); // mark dynamic
-
-  if ("error" in data) {
-    return (
-      <main className="max-w-6xl mx-auto p-6">
-        <div className="card">
-          <h1 className="text-xl text-white font-semibold">Personal dashboard unavailable</h1>
-          <p className="text-muted mt-2">{data.error}</p>
-          <p className="text-muted mt-2 text-sm">
-            Set <code>LEETCODE_USERNAME</code> on the backend or pass <code>?user=&lt;username&gt;</code>.
-            Or head to <a href="/users" className="text-accent">the directory</a> to manage multiple profiles.
-          </p>
-        </div>
-      </main>
-    );
-  }
-
-  const fetched = new Date(data.fetchedAt);
+function Feature({ icon: Icon, title, body }: { icon: React.ComponentType<{ size?: number; className?: string }>; title: string; body: string }) {
   return (
-    <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-white text-xl font-semibold">LeetCode Analytics</h1>
-        <div className="text-muted text-xs inline-flex items-center gap-2">
-          <RefreshCw size={12} />
-          Last synced {fetched.toLocaleString()}
-        </div>
-      </header>
-
-      <ProfileCard profile={data.profile} />
-      <StatsGrid stats={data.stats} contest={data.contest} calendar={data.calendar} />
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <Heatmap calendar={data.calendar} />
-        </div>
-        <DifficultyChart stats={data.stats} />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <RecentList items={data.recent} />
-        </div>
-        <ContestCard contest={data.contest} />
-      </div>
-
-      <BadgesCard badges={data.badges} />
-
-      {data.unavailable.length > 0 && (
-        <div className="text-muted text-xs">
-          Unavailable sections: {data.unavailable.join(", ")}
-        </div>
-      )}
-    </main>
+    <div className="card">
+      <Icon size={20} className="text-accent" />
+      <h3 className="text-white font-semibold mt-3">{title}</h3>
+      <p className="text-muted text-sm mt-1 leading-relaxed">{body}</p>
+    </div>
   );
 }
