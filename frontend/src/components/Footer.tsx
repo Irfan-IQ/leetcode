@@ -4,33 +4,36 @@ import { Logo } from "./Logo";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line/70 bg-panel/40 mt-16">
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <footer className="border-t border-line bg-bg-secondary/60 mt-20">
+      <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-start gap-3">
-          <Logo size={20} />
+          <Logo size={22} className="mt-0.5" />
           <div>
-            <div className="text-white font-semibold text-sm">SastraCode</div>
-            <div className="text-muted text-xs mt-0.5 max-w-sm">
-              LeetCode analytics for individuals and friends. Public profile data, your private directory.
+            <div className="font-display text-ink font-semibold text-sm tracking-tight">SastraCode</div>
+            <div className="text-muted text-xs mt-1 max-w-sm leading-relaxed">
+              Where developers compete, connect and evolve. Track LeetCode progress and compete in rooms with friends.
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-5 text-xs text-muted">
-          <Link to="/users" className="hover:text-white">
+        <div className="flex items-center flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
+          <Link to="/dashboard" className="hover:text-accent transition-colors">
+            Dashboard
+          </Link>
+          <Link to="/users" className="hover:text-accent transition-colors">
             Directory
           </Link>
-          <Link to="/dashboard" className="hover:text-white">
-            Dashboard
+          <Link to="/rooms" className="hover:text-accent transition-colors">
+            Rooms
           </Link>
           <a
             href="https://github.com/Irfan-IQ/leetcode"
             target="_blank"
             rel="noreferrer"
-            className="hover:text-white inline-flex items-center gap-1"
+            className="hover:text-accent inline-flex items-center gap-1.5 transition-colors"
           >
-            <Github size={12} /> Source
+            <Github size={13} /> Source
           </a>
-          <span>© {new Date().getFullYear()}</span>
+          <span className="text-subtle">© {new Date().getFullYear()}</span>
         </div>
       </div>
     </footer>

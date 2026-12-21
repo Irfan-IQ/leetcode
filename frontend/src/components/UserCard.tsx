@@ -43,72 +43,78 @@ export function UserCard({
   const s = user.statistics;
   const statusBadge =
     user.syncStatus === "error" ? (
-      <span className="pill bg-red-500/15 text-red-400" title={user.syncError ?? undefined}>
+      <span className="pill bg-danger/12 border border-danger/25 text-danger" title={user.syncError ?? undefined}>
         <AlertCircle size={10} /> Error
       </span>
     ) : user.syncStatus === "pending" ? (
-      <span className="pill bg-amber-500/15 text-amber-400">
+      <span className="pill bg-warning/12 border border-warning/25 text-warning">
         <Loader2 size={10} className="animate-spin" /> Syncing
       </span>
     ) : (
-      <span className="pill bg-accent/10 text-accent">
+      <span className="pill bg-accent/10 border border-accent/20 text-accent">
         <CheckCircle2 size={10} /> Synced
       </span>
     );
 
   return (
-    <div className="card hover-lift group">
-      <div className="flex items-center gap-3">
+    <div className="card hover-lift group flex flex-col justify-between gap-4">
+      <div className="flex items-center gap-3.5">
         {user.avatar ? (
-          <img src={user.avatar} alt={user.username} className="w-12 h-12 rounded-xl object-cover border border-line" />
+          <img
+            src={user.avatar}
+            alt={user.username}
+            className="w-12 h-12 rounded-xl object-cover border border-line-strong shrink-0"
+          />
         ) : (
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-accent/20 to-cyan-500/10 border border-line flex items-center justify-center text-accent font-semibold">
+          <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent font-display font-semibold text-lg shrink-0">
             {user.username.charAt(0).toUpperCase()}
           </div>
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <Link to={`/users/${user.id}`} className="text-white font-semibold truncate hover:text-accent transition-colors">
+            <Link
+              to={`/users/${user.id}`}
+              className="font-display text-ink font-semibold truncate hover:text-accent transition-colors"
+            >
               {user.realName || user.username}
             </Link>
             {statusBadge}
           </div>
-          <div className="text-muted text-xs truncate">
+          <div className="text-muted text-xs truncate font-mono mt-0.5">
             @{user.username}
             {user.country ? ` · ${user.country}` : ""}
           </div>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-4 gap-2">
-        <Metric label="Solved" value={s ? s.totalSolved.toLocaleString() : "—"} tone="text-white" />
+      <div className="grid grid-cols-4 gap-2 rounded-xl bg-bg-secondary/80 border border-hairline p-3">
+        <Metric label="Solved" value={s ? s.totalSolved.toLocaleString() : "—"} tone="text-ink" />
         <Metric label="Easy" value={s ? s.easySolved.toString() : "—"} tone="text-easy" />
         <Metric label="Med" value={s ? s.mediumSolved.toString() : "—"} tone="text-medium" />
         <Metric label="Hard" value={s ? s.hardSolved.toString() : "—"} tone="text-hard" />
       </div>
 
-      <div className="mt-4 flex items-center justify-between text-[11px] text-muted">
-        <span>Rank {user.ranking !== null ? `#${user.ranking.toLocaleString()}` : "—"}</span>
-        <span>Synced {timeAgo(user.lastSyncedAt)}</span>
-      </div>
+      <div className="space-y-3">
+        <div className="flex items-center justify-between text-[11px] text-subtle font-mono">
+          <span>Rank {user.ranking !== null ? `#${user.ranking.toLocaleString()}` : "—"}</span>
+          <span>Synced {timeAgo(user.lastSyncedAt)}</span>
+        </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        <Link
-          to={`/users/${user.id}`}
-          className="flex-1 inline-flex items-center justify-center gap-1 rounded-md bg-panel2 border border-line hover:border-accent hover:text-accent text-slate-200 px-3 py-1.5 text-sm transition"
-        >
-          View <ArrowUpRight size={12} />
-        </Link>
-        <button onClick={doSync} disabled={syncing} className="btn-ghost px-2.5" title="Sync">
-          <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
-        </button>
-        <button
-          onClick={() => onRemoveRequest(user)}
-          className="btn-ghost px-2.5 hover:text-red-400 hover:border-red-500/40"
-          aria-label="Remove"
-        >
-          <Trash2 size={14} />
-        </button>
+        <div className="flex items-center gap-2">
+          <Link to={`/users/${user.id}`} className="flex-1 btn-ghost py-1.5 text-xs">
+            View profile <ArrowUpRight size={12} />
+          </Link>
+          <button onClick={doSync} disabled={syncing} className="btn-ghost px-2.5 py-1.5" title="Sync">
+            <RefreshCw size={13} className={syncing ? "animate-spin text-accent" : ""} />
+          </button>
+          <button
+            onClick={() => onRemoveRequest(user)}
+            className="btn-ghost px-2.5 py-1.5 hover:text-danger hover:border-danger/35"
+            aria-label="Remove"
+          >
+            <Trash2 size={13} />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -117,7 +123,7 @@ export function UserCard({
 function Metric({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
     <div>
-      <div className={`text-base font-semibold tabular-nums ${tone}`}>{value}</div>
+      <div className={`font-display text-base font-semibold tabular-nums ${tone}`}>{value}</div>
       <div className="text-[10px] uppercase tracking-wider text-subtle">{label}</div>
     </div>
   );

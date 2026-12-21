@@ -1,17 +1,17 @@
-"use client";
 import { useMemo } from "react";
 import { Calendar } from "@/lib/types";
+import { CountUp } from "./Motion";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
 
 function intensity(count: number): string {
-  if (count <= 0) return "#13171f";
-  if (count < 2) return "#0b3b2a";
-  if (count < 5) return "#0f5f42";
-  if (count < 10) return "#139668";
-  if (count < 20) return "#22c55e";
-  return "#86efac";
+  if (count <= 0) return "#141c18";
+  if (count < 2) return "#1f402c";
+  if (count < 5) return "#2d6a45";
+  if (count < 10) return "#55D68B";
+  if (count < 20) return "#8CE679";
+  return "#B6F36B";
 }
 
 export function Heatmap({ calendar }: { calendar: Calendar | null }) {
@@ -56,22 +56,26 @@ export function Heatmap({ calendar }: { calendar: Calendar | null }) {
   const gap = 3;
 
   return (
-    <div className="card">
-      <div className="flex items-end justify-between mb-4 flex-wrap gap-2">
+    <div className="card h-full flex flex-col justify-between">
+      <div className="flex items-end justify-between mb-5 flex-wrap gap-2">
         <div>
           <span className="card-title">Submission activity</span>
-          <div className="stat-value mt-1 tabular-nums">{totalLast365.toLocaleString()}</div>
-          <div className="text-muted text-xs">submissions in the last year</div>
+          <div className="stat-value mt-1.5">
+            <CountUp value={totalLast365} />
+          </div>
+          <div className="text-muted text-xs mt-0.5">submissions in the last year</div>
         </div>
         {calendar?.totalActiveDays !== null && calendar?.totalActiveDays !== undefined && (
           <div className="text-right">
-            <div className="text-muted text-xs">All time</div>
-            <div className="text-slate-300 text-sm font-semibold">{calendar.totalActiveDays} active days</div>
+            <div className="text-subtle text-xs">Active days</div>
+            <div className="text-ink text-sm font-semibold font-mono">
+              {calendar.totalActiveDays}
+            </div>
           </div>
         )}
       </div>
 
-      <div className="overflow-x-auto -mx-1 px-1">
+      <div className="overflow-x-auto -mx-1 px-1 pb-1">
         <div className="inline-flex gap-2">
           <div className="flex flex-col pt-[18px]" style={{ gap }}>
             {DAY_LABELS.map((d, i) => (
@@ -95,7 +99,7 @@ export function Heatmap({ calendar }: { calendar: Calendar | null }) {
                     <div
                       key={d.date}
                       title={`${d.date}: ${d.count} submission${d.count === 1 ? "" : "s"}`}
-                      className="rounded-[2px] transition-transform hover:scale-125"
+                      className="rounded-[2px] transition-transform duration-150 hover:scale-125 hover:ring-1 hover:ring-accent/60"
                       style={{ width: cell, height: cell, background: intensity(d.count) }}
                     />
                   ))}
@@ -107,11 +111,11 @@ export function Heatmap({ calendar }: { calendar: Calendar | null }) {
       </div>
 
       <div className="mt-4 flex items-center gap-2 text-[11px] text-muted">
-        Less
+        <span>Less</span>
         {[0, 1, 2, 5, 10, 20].map((n) => (
           <span key={n} className="rounded-[2px]" style={{ width: 10, height: 10, background: intensity(n) }} />
         ))}
-        More
+        <span>More</span>
       </div>
     </div>
   );

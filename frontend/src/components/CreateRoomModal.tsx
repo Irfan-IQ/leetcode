@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Loader2, X, Plus } from "lucide-react";
 import { roomsApi, type RoomSummary } from "@/lib/roomsApi";
 import { useToast } from "./Toast";
+import { EASE_OBSIDIAN } from "./Motion";
 
 const TIMEZONES = [
   "UTC",
@@ -59,8 +61,19 @@ export function CreateRoomModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-xl border border-line bg-panel p-6 shadow-pop">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#080B0A]/80 p-4 backdrop-blur-md"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.24, ease: EASE_OBSIDIAN }}
+        className="card-elevated w-full max-w-lg p-6 shadow-pop max-h-[90vh] overflow-y-auto"
+      >
         <div className="flex items-center justify-between mb-5">
           <div>
             <h2 className="text-white text-lg font-semibold">Create room</h2>
@@ -184,7 +197,7 @@ export function CreateRoomModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

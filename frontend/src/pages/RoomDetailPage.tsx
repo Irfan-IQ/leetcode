@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
@@ -268,13 +269,18 @@ function Inner() {
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-3.5 py-2 text-sm whitespace-nowrap border-b-2 transition-colors ${
-              tab === t.id
-                ? "border-accent text-white font-medium"
-                : "border-transparent text-muted hover:text-white"
+            className={`relative px-4 py-2.5 text-sm whitespace-nowrap transition-colors ${
+              tab === t.id ? "text-ink font-medium" : "text-muted hover:text-ink"
             }`}
           >
             {t.label}
+            {tab === t.id && (
+              <motion.span
+                layoutId="room-tab-underline"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-accent rounded-full"
+              />
+            )}
           </button>
         ))}
       </div>
@@ -480,15 +486,15 @@ function LeaderboardRow({
 }) {
   const rankBadge =
     entry.rank === 1 ? (
-      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gold/15 text-gold text-xs font-bold">
+      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent text-[#080B0A] text-xs font-bold shadow-sm">
         1
       </span>
     ) : entry.rank === 2 ? (
-      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-silver/15 text-silver text-xs font-bold">
+      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-silver/20 text-silver border border-silver/30 text-xs font-bold">
         2
       </span>
     ) : entry.rank === 3 ? (
-      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-700/20 text-amber-500 text-xs font-bold">
+      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-warning/15 text-warning border border-warning/30 text-xs font-bold">
         3
       </span>
     ) : (

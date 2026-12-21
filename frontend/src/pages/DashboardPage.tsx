@@ -97,15 +97,15 @@ function Inner() {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <PlatformMetric icon={Trophy} label="Level" value={user?.level ?? "Bronze"} tone="text-gold" />
-        <PlatformMetric icon={Target} label="XP" value={user?.xp.toLocaleString() ?? "0"} sub="total" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <PlatformMetric icon={Trophy} label="Level" value={user?.level ?? "Bronze"} tone="text-accent" />
+        <PlatformMetric icon={Target} label="XP" value={user?.xp.toLocaleString() ?? "0"} sub="total earned" />
         <PlatformMetric
           icon={Flame}
           label="Streak"
           value={`${user?.streakCurrent ?? 0}`}
           sub={`best ${user?.streakLongest ?? 0} days`}
-          tone="text-orange-400"
+          tone="text-warning"
         />
       </div>
 
@@ -115,15 +115,15 @@ function Inner() {
         </div>
       ) : !data ? (
         <div className="space-y-4">
-          <div className="card animate-pulse h-28" />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="skeleton h-28 rounded-xl" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="card animate-pulse h-24" />
+              <div key={i} className="skeleton h-28 rounded-xl" />
             ))}
           </div>
           <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 card animate-pulse h-56" />
-            <div className="card animate-pulse h-56" />
+            <div className="lg:col-span-2 skeleton h-60 rounded-xl" />
+            <div className="skeleton h-60 rounded-xl" />
           </div>
         </div>
       ) : (
@@ -169,9 +169,11 @@ function PlatformMetric({
     <div className="card hover-lift">
       <div className="flex items-center justify-between">
         <span className="card-title">{label}</span>
-        <Icon size={14} className="text-muted" />
+        <span className="w-7 h-7 rounded-lg bg-elevated border border-line flex items-center justify-center">
+          <Icon size={13} className="text-muted" />
+        </span>
       </div>
-      <div className={`text-2xl font-semibold mt-2 tracking-tight ${tone}`}>{value}</div>
+      <div className={`font-display text-2xl font-semibold mt-3 tracking-tight ${tone}`}>{value}</div>
       {sub && <div className="text-muted text-xs mt-1">{sub}</div>}
     </div>
   );

@@ -4,64 +4,153 @@
 
 :root {
   color-scheme: dark;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --bg: #080B0A;
+  --bg-secondary: #0D1210;
+  --surface: #121A16;
+  --elevated: #18221C;
+  --accent: #B6F36B;
+  --emerald: #55D68B;
+  --ink: #F1F5F1;
+  --secondary: #929D95;
+  --muted: #606B63;
+  --border: rgba(182, 243, 107, 0.10);
+  --danger: #FF626E;
+  --warning: #F5BD62;
 }
 
-html,
-body {
-  background-color: #07090d;
-  color: #e5e7eb;
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  scroll-behavior: smooth;
 }
 
 body {
+  background-color: var(--bg);
+  color: var(--ink);
   background-image:
-    radial-gradient(1200px 600px at 50% -240px, rgba(16, 185, 129, 0.10), transparent 60%),
-    radial-gradient(900px 500px at 100% 20%, rgba(14, 165, 233, 0.06), transparent 60%);
+    radial-gradient(900px 480px at 18% -140px, rgba(182, 243, 107, 0.065), transparent 60%),
+    radial-gradient(760px 440px at 88% 8%, rgba(85, 214, 139, 0.05), transparent 58%);
   background-attachment: fixed;
+  overflow-x: clip;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Subtle obsidian grid background for hero / intro surfaces */
+.bg-obsidian-grid {
+  background-image:
+    linear-gradient(to right, rgba(182, 243, 107, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(182, 243, 107, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.mask-radial-fade {
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
 }
 
 ::selection {
-  background: rgba(16, 185, 129, 0.35);
-  color: #fff;
+  background: rgba(182, 243, 107, 0.28);
+  color: #F1F5F1;
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #080B0A;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(146, 157, 149, 0.22);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(182, 243, 107, 0.32);
 }
 
 @layer components {
   .card {
-    @apply relative bg-panel border border-line rounded-xl p-5 shadow-card;
+    @apply relative bg-panel/95 border border-line rounded-xl p-5 shadow-card backdrop-blur-sm;
   }
   .card::before {
     content: "";
     @apply pointer-events-none absolute inset-0 rounded-xl bg-panel-grad;
   }
+  .card-elevated {
+    @apply relative bg-elevated border border-line-strong rounded-xl p-5 shadow-card-hover;
+  }
   .card-title {
     @apply text-[11px] uppercase tracking-[0.12em] text-muted font-medium;
   }
   .stat-value {
-    @apply text-2xl font-semibold text-white tracking-tight;
+    @apply font-display text-2xl font-semibold text-ink tracking-tight tabular-nums;
   }
   .pill {
-    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium;
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wide;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-md bg-accent text-black px-4 py-2 text-sm font-medium hover:bg-accent-hi focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-60 transition-all;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent text-[#080B0A] px-4 py-2 text-sm font-semibold
+      hover:bg-accent-hi active:scale-[0.98]
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg
+      disabled:opacity-50 disabled:pointer-events-none transition-all duration-150;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-md bg-panel2 border border-line text-slate-200 hover:border-subtle hover:text-white px-3 py-2 text-sm transition-all disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-elevated/70 border border-line text-ink
+      hover:border-line-strong hover:bg-elevated active:scale-[0.98]
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50
+      px-3.5 py-2 text-sm font-medium disabled:opacity-50 disabled:pointer-events-none transition-all duration-150;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-md bg-red-500/10 text-red-400 hover:bg-red-500/20 px-3 py-2 text-sm transition-all;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-danger/10 border border-danger/20 text-danger
+      hover:bg-danger/15 hover:border-danger/35 active:scale-[0.98]
+      px-3.5 py-2 text-sm font-medium transition-all duration-150;
   }
   .input {
-    @apply w-full rounded-md bg-panel2 border border-line focus:border-accent focus:ring-1 focus:ring-accent outline-none px-3 py-2 text-sm text-white placeholder:text-subtle transition;
+    @apply w-full rounded-lg bg-bg-secondary border border-line
+      focus:border-accent/60 focus:ring-2 focus:ring-accent/15 focus:bg-panel outline-none
+      px-3.5 py-2.5 text-sm text-ink placeholder:text-subtle transition-all duration-150;
   }
   .label {
-    @apply block text-[11px] font-medium text-muted mb-1.5 uppercase tracking-wider;
-  }
-  .kbd {
-    @apply font-mono text-[11px] px-1.5 py-0.5 rounded border border-line bg-panel2 text-muted;
+    @apply block text-[11px] font-medium text-muted mb-1.5 uppercase tracking-[0.1em];
   }
   .hover-lift {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-subtle;
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card-hover;
+  }
+  .glass-surface {
+    @apply bg-bg-secondary/75 backdrop-blur-xl border border-line;
+  }
+  .skeleton {
+    @apply relative overflow-hidden bg-elevated/60 rounded-lg;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(182, 243, 107, 0.06), transparent);
+    animation: sc-shimmer 1.6s infinite;
+  }
+}
+
+@keyframes sc-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
