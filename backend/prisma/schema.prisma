@@ -83,6 +83,62 @@ model UserBadge {
   @@index([userId])
 }
 
+model PlatformUser {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  username       String   @unique
+  displayName    String
+  passwordHash   String
+  avatarUrl      String?
+  bio            String?
+  profileVisible Boolean  @default(true)
+  friendsOpen    Boolean  @default(true)
+  xp             Int      @default(0)
+  level          String   @default("Bronze")
+  rating         Int      @default(1200)
+  streakCurrent  Int      @default(0)
+  streakLongest  Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sessions          Session[]
+  leetcodeConnection LeetCodeConnection?
+
+  @@index([username])
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  token      String   @unique
+  userAgent  String?
+  ip         String?
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  user PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model LeetCodeConnection {
+  id              String   @id @default(cuid())
+  platformUserId  String   @unique
+  leetcodeUserId  String?  // id in LeetCodeUser table if also in directory
+  username        String
+  verified        Boolean  @default(false)
+  verificationToken String?
+  verificationMethod String? // "bio" | null (future)
+  connectedAt     DateTime @default(now())
+  verifiedAt      DateTime?
+  lastSyncedAt    DateTime?
+
+  user PlatformUser @relation(fields: [platformUserId], references: [id], onDelete: Cascade)
+
+  @@index([username])
+}
+
 model SyncLog {
   id         String   @id @default(cuid())
   userId     String?
