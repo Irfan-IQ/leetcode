@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { background: #0b0f17; color: #e2e8f0; }
+
+.card {
+  @apply bg-panel border border-line rounded-2xl p-5 shadow-lg shadow-black/20;
+}
+.card-title {
+  @apply text-sm uppercase tracking-wider text-muted;
+}
+.stat-value { @apply text-2xl font-semibold text-white; }
+.pill {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+}
