@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { BadgeCheck, Flame, Trophy, Target, ExternalLink, AlertCircle } from "lucide-react";
+import { BadgeCheck, Flame, Trophy, Target, ExternalLink, AlertCircle, type LucideIcon } from "lucide-react";
 
 interface DeveloperProfile {
   id: string;
@@ -145,7 +145,7 @@ function Stat({
   value: string;
   sub?: string;
   tone?: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: LucideIcon;
 }) {
   return (
     <div className="card">

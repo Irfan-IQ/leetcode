@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Users, LineChart, Trophy, Terminal } from "lucide-react";
+import { ArrowRight, Users, LineChart, Trophy, Terminal, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 
 export default function LandingPage() {
@@ -49,7 +49,7 @@ export default function LandingPage() {
   );
 }
 
-function Feature({ icon: Icon, title, body }: { icon: React.ComponentType<{ size?: number; className?: string }>; title: string; body: string }) {
+function Feature({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
   return (
     <div className="card">
       <Icon size={20} className="text-accent" />

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, ExternalLink, Link2, Loader2, RefreshCw, Trophy, Target } from "lucide-react";
+import { AlertCircle, ExternalLink, Link2, Loader2, RefreshCw, Trophy, Target, type LucideIcon } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/lib/authContext";
 import { usersApi } from "@/lib/usersApi";
@@ -129,7 +129,7 @@ function MetricCard({
   value,
   sub,
 }: {
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: LucideIcon;
   label: string;
   value: string;
   sub: string;
