@@ -119,8 +119,8 @@ function HeroPreview() {
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-accent to-emerald-700" />
           <div>
-            <div className="text-white font-semibold text-sm">Jane Developer</div>
-            <div className="text-muted text-xs">@jane · United States · Rank #12,480</div>
+            <div className="text-white font-semibold text-sm">Anirudh Sharma</div>
+            <div className="text-muted text-xs">@anirudh · India · Rank #12,480</div>
           </div>
           <div className="ml-auto pill bg-accent/15 text-accent">Verified</div>
         </div>
