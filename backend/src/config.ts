@@ -13,4 +13,8 @@ export const config = {
   graphqlUrl: env("LEETCODE_GRAPHQL_URL", "https://leetcode.com/graphql"),
   cacheTtlSeconds: Number(env("CACHE_TTL_SECONDS", "300")),
   corsOrigin: env("CORS_ORIGIN", "http://localhost:3000"),
+  databaseUrl: env("DATABASE_URL", "file:./dev.db"),
+  syncIntervalMinutes: Number(env("SYNC_INTERVAL_MINUTES", "60")),
+  syncConcurrency: Number(env("SYNC_CONCURRENCY", "2")),
+  syncRetryLimit: Number(env("SYNC_RETRY_LIMIT", "3")),
 };
