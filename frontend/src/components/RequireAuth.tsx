@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 import { Loader2 } from "lucide-react";
@@ -7,12 +7,24 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const redirectedRef = useRef(false);
 
   useEffect(() => {
-    if (!loading && !user) {
-      navigate("/login", { replace: true, state: { from: location.pathname + location.search } });
+    if (loading || user || redirectedRef.current) return;
+    if (location.pathname === "/login") return;
+
+    redirectedRef.current = true;
+    navigate("/login", {
+      replace: true,
+      state: { from: location.pathname + location.search },
+    });
+  }, [loading, user, navigate, location.pathname, location.search]);
+
+  useEffect(() => {
+    if (user) {
+      redirectedRef.current = false;
     }
-  }, [loading, user, navigate, location]);
+  }, [user]);
 
   if (loading || !user) {
     return (
