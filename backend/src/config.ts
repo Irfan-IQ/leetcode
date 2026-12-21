@@ -17,4 +17,7 @@ export const config = {
   syncIntervalMinutes: Number(env("SYNC_INTERVAL_MINUTES", "60")),
   syncConcurrency: Number(env("SYNC_CONCURRENCY", "2")),
   syncRetryLimit: Number(env("SYNC_RETRY_LIMIT", "3")),
+  sessionSecret: env("SESSION_SECRET", "dev-secret-change-me"),
+  sessionTtlDays: Number(env("SESSION_TTL_DAYS", "30")),
+  cookieSecure: env("COOKIE_SECURE", "false") === "true",
 };
