@@ -1,6 +1,5 @@
-"use client";
-import Link from "next/link";
-import { RefreshCw, Trash2, AlertCircle, CheckCircle2, Loader2, MoreVertical, ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { RefreshCw, Trash2, AlertCircle, CheckCircle2, Loader2, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { DirectoryUser, usersApi } from "@/lib/usersApi";
 import { useToast } from "./Toast";
@@ -48,16 +47,19 @@ export function UserCard({
         <AlertCircle size={10} /> Error
       </span>
     ) : user.syncStatus === "pending" ? (
-      <span className="pill bg-amber-500/15 text-amber-400"><Loader2 size={10} className="animate-spin" /> Syncing</span>
+      <span className="pill bg-amber-500/15 text-amber-400">
+        <Loader2 size={10} className="animate-spin" /> Syncing
+      </span>
     ) : (
-      <span className="pill bg-accent/10 text-accent"><CheckCircle2 size={10} /> Synced</span>
+      <span className="pill bg-accent/10 text-accent">
+        <CheckCircle2 size={10} /> Synced
+      </span>
     );
 
   return (
     <div className="card hover-lift group">
       <div className="flex items-center gap-3">
         {user.avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={user.avatar} alt={user.username} className="w-12 h-12 rounded-xl object-cover border border-line" />
         ) : (
           <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-accent/20 to-cyan-500/10 border border-line flex items-center justify-center text-accent font-semibold">
@@ -66,7 +68,7 @@ export function UserCard({
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <Link href={`/users/${user.id}`} className="text-white font-semibold truncate hover:text-accent transition-colors">
+            <Link to={`/users/${user.id}`} className="text-white font-semibold truncate hover:text-accent transition-colors">
               {user.realName || user.username}
             </Link>
             {statusBadge}
@@ -92,7 +94,7 @@ export function UserCard({
 
       <div className="mt-4 flex items-center gap-2">
         <Link
-          href={`/users/${user.id}`}
+          to={`/users/${user.id}`}
           className="flex-1 inline-flex items-center justify-center gap-1 rounded-md bg-panel2 border border-line hover:border-accent hover:text-accent text-slate-200 px-3 py-1.5 text-sm transition"
         >
           View <ArrowUpRight size={12} />

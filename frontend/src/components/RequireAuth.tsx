@@ -1,16 +1,18 @@
-"use client";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 import { Loader2 } from "lucide-react";
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/login");
-  }, [loading, user, router]);
+    if (!loading && !user) {
+      navigate("/login", { replace: true, state: { from: location.pathname + location.search } });
+    }
+  }, [loading, user, navigate, location]);
 
   if (loading || !user) {
     return (

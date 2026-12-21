@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: sastracode-api
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: SYNC_CRON
+        value: "0 * * * *"
+      - key: SYNC_CONCURRENCY
+        value: "2"
+      - key: SYNC_RETRY_LIMIT
+        value: "3"
+      - key: CACHE_TTL_SECONDS
+        value: "300"

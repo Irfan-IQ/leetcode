@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { Github } from "lucide-react";
 import { Logo } from "./Logo";
 
@@ -16,9 +16,18 @@ export function Footer() {
           </div>
         </div>
         <div className="flex items-center gap-5 text-xs text-muted">
-          <Link href="/users" className="hover:text-white">Directory</Link>
-          <Link href="/dashboard" className="hover:text-white">Dashboard</Link>
-          <a href="https://github.com/Irfan-IQ/leetcode" target="_blank" rel="noreferrer" className="hover:text-white inline-flex items-center gap-1">
+          <Link to="/users" className="hover:text-white">
+            Directory
+          </Link>
+          <Link to="/dashboard" className="hover:text-white">
+            Dashboard
+          </Link>
+          <a
+            href="https://github.com/Irfan-IQ/leetcode"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-white inline-flex items-center gap-1"
+          >
             <Github size={12} /> Source
           </a>
           <span>© {new Date().getFullYear()}</span>

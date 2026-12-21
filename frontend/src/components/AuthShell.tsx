@@ -24,13 +24,13 @@ export function AuthShell({ eyebrow, title, subtitle, children }: {
             A home for your LeetCode progress.
           </h2>
           <p className="text-muted leading-relaxed">
-            Dashboards, friends, matches and rankings. Your public LeetCode data, in a shape you&apos;ll actually want to look at.
+            Your dashboard, directory, and coding progress in one place.
           </p>
           <ul className="space-y-3">
             {[
-              { icon: LineChart, title: "Real GraphQL data", body: "Every number can be traced back to LeetCode's API." },
-              { icon: ShieldCheck, title: "Bio-token verification", body: "Prove a profile is yours — no password required." },
-              { icon: Trophy, title: "XP and rankings", body: "Compete with friends in your own private league." },
+              { icon: LineChart, title: "Synced from LeetCode", body: "Solved counts, heatmaps, contests, and badges from your public profile." },
+              { icon: ShieldCheck, title: "Private or public rooms", body: "Create a room and invite friends with a link or code." },
+              { icon: Trophy, title: "XP and rankings", body: "Track your level, streak, and standing alongside friends." },
             ].map((p) => (
               <li key={p.title} className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-md bg-accent/10 text-accent flex items-center justify-center shrink-0">
@@ -46,7 +46,7 @@ export function AuthShell({ eyebrow, title, subtitle, children }: {
         </div>
 
         <div className="relative text-muted text-xs">
-          Built on Next.js, Prisma, and LeetCode&apos;s public GraphQL API.
+          SastraCode
         </div>
       </section>
 

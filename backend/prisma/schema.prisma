@@ -19,15 +19,18 @@ model LeetCodeUser {
   country      String?
   ranking      Int?
   reputation   Int?
-  lastSyncedAt DateTime?
-  syncStatus   String?   // "ok" | "error" | "pending"
-  syncError    String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  lastSyncedAt     DateTime?
+  syncStatus       String?   // "ok" | "error" | "pending"
+  syncError        String?
+  syncGapDetected  Boolean   @default(false)
+  syncGapNote      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  statistics UserStatistics?
-  activity   UserActivity[]
-  badges     UserBadge[]
+  statistics  UserStatistics?
+  activity    UserActivity[]
+  badges      UserBadge[]
+  submissions LeetCodeSubmission[]
 
   @@index([ranking])
 }
@@ -98,11 +101,26 @@ model PlatformUser {
   rating         Int      @default(1200)
   streakCurrent  Int      @default(0)
   streakLongest  Int      @default(0)
+  lastSeenAt     DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  sessions          Session[]
-  leetcodeConnection LeetCodeConnection?
+  sessions            Session[]
+  leetcodeConnection  LeetCodeConnection?
+  passwordResetTokens PasswordResetToken[]
+  sentFriendRequests  FriendRequest[]      @relation("FriendRequestSender")
+  recvFriendRequests  FriendRequest[]      @relation("FriendRequestReceiver")
+  friendshipsA        Friendship[]         @relation("FriendshipA")
+  friendshipsB        Friendship[]         @relation("FriendshipB")
+  ownedRooms          Room[]               @relation("RoomOwner")
+  roomMemberships     RoomMember[]
+  sentRoomInvites     RoomInvitation[]     @relation("RoomInviter")
+  recvRoomInvites     RoomInvitation[]     @relation("RoomInvitee")
+  competitionResults  CompetitionResult[]
+  xpTransactions      XPTransaction[]
+  ratingHistory       RatingHistory[]
+  userAchievements    UserAchievement[]
+  notifications       Notification[]
 
   @@index([username])
 }
@@ -130,9 +148,11 @@ model LeetCodeConnection {
   verified        Boolean  @default(false)
   verificationToken String?
   verificationMethod String? // "bio" | null (future)
-  connectedAt     DateTime @default(now())
-  verifiedAt      DateTime?
-  lastSyncedAt    DateTime?
+  connectedAt          DateTime @default(now())
+  verifiedAt           DateTime?
+  lastSyncedAt         DateTime?
+  lastSubmissionSyncAt DateTime?
+  submissionDataStatus String?  // "verified" | "partial" | "stale" | "unavailable"
 
   user PlatformUser @relation(fields: [platformUserId], references: [id], onDelete: Cascade)
 
@@ -149,4 +169,246 @@ model SyncLog {
   createdAt  DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model FriendRequest {
+  id         String   @id @default(cuid())
+  senderId   String
+  receiverId String
+  status     String   @default("pending") // "pending" | "accepted" | "rejected" | "cancelled"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  sender   PlatformUser @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver PlatformUser @relation("FriendRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+  @@index([senderId, status])
+}
+
+model Friendship {
+  id        String   @id @default(cuid())
+  userAId   String
+  userBId   String
+  createdAt DateTime @default(now())
+
+  userA PlatformUser @relation("FriendshipA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB PlatformUser @relation("FriendshipB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+  @@index([userAId])
+  @@index([userBId])
+}
+
+model Room {
+  id                     String   @id @default(cuid())
+  name                   String
+  description            String?
+  code                   String   @unique
+  inviteCode             String   @unique
+  visibility             String   @default("public") // "public" | "private"
+  maxMembers             Int      @default(20)
+  competitionType        String   @default("both") // "daily" | "weekly" | "both"
+  allowLateJoin          Boolean  @default(true)
+  allowHistoricalScoring Boolean  @default(false)
+  timezone               String   @default("UTC")
+  ownerId                String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  owner        PlatformUser     @relation("RoomOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members      RoomMember[]
+  invitations  RoomInvitation[]
+  competitions Competition[]
+
+  @@index([ownerId])
+  @@index([visibility])
+}
+
+model RoomMember {
+  id         String   @id @default(cuid())
+  roomId     String
+  userId     String
+  role       String   @default("member") // "owner" | "admin" | "member"
+  joinedAt   DateTime @default(now())
+  dailyWins  Int      @default(0)
+  weeklyWins Int      @default(0)
+
+  room Room         @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+  @@index([roomId])
+}
+
+model RoomInvitation {
+  id        String   @id @default(cuid())
+  roomId    String
+  inviterId String
+  inviteeId String
+  status    String   @default("pending") // "pending" | "accepted" | "declined" | "revoked"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  room    Room         @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  inviter PlatformUser @relation("RoomInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee PlatformUser @relation("RoomInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, inviteeId])
+  @@index([inviteeId, status])
+  @@index([roomId, status])
+}
+
+model LeetCodeSubmission {
+  id             String   @id @default(cuid())
+  leetcodeUserId String
+  externalId     String
+  title          String
+  titleSlug      String
+  difficulty     String?  // "Easy" | "Medium" | "Hard"
+  status         String   @default("Accepted")
+  submittedAt    DateTime
+  observedAt     DateTime @default(now())
+  verified       Boolean  @default(true)
+
+  leetcodeUser LeetCodeUser @relation(fields: [leetcodeUserId], references: [id], onDelete: Cascade)
+
+  @@unique([leetcodeUserId, externalId])
+  @@index([leetcodeUserId, submittedAt])
+  @@index([leetcodeUserId, titleSlug])
+  @@index([submittedAt])
+}
+
+model Competition {
+  id          String    @id @default(cuid())
+  roomId      String
+  type        String    // "daily" | "weekly"
+  periodKey   String    // e.g. "2026-12-21" or "2026-W52"
+  timezone    String    @default("UTC")
+  startsAt    DateTime
+  endsAt      DateTime
+  status      String    @default("active") // "active" | "finalized"
+  finalizedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  room          Room                @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  results       CompetitionResult[]
+  ratingHistory RatingHistory[]
+
+  @@unique([roomId, type, periodKey])
+  @@index([status, endsAt])
+  @@index([roomId, type, startsAt])
+}
+
+model CompetitionResult {
+  id            String    @id @default(cuid())
+  competitionId String
+  userId        String
+  rank          Int
+  solvedCount   Int       @default(0)
+  easyCount     Int       @default(0)
+  mediumCount   Int       @default(0)
+  hardCount     Int       @default(0)
+  lastSolveAt   DateTime?
+  isWinner      Boolean   @default(false)
+  isJointWinner Boolean   @default(false)
+  ratingBefore  Int?
+  ratingAfter   Int?
+  ratingDelta   Int?
+  dataComplete  Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+
+  competition Competition  @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  user        PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([competitionId, userId])
+  @@index([userId, isWinner])
+  @@index([competitionId, rank])
+}
+
+model XPTransaction {
+  id         String   @id @default(cuid())
+  userId     String
+  amount     Int
+  reason     String
+  sourceType String   // "submission" | "daily_win" | "weekly_win" | "streak" | "achievement"
+  sourceKey  String
+  createdAt  DateTime @default(now())
+
+  user PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceType, sourceKey])
+  @@index([userId, createdAt])
+}
+
+model RatingHistory {
+  id            String   @id @default(cuid())
+  userId        String
+  competitionId String?
+  ratingBefore  Int
+  ratingAfter   Int
+  delta         Int
+  reason        String
+  createdAt     DateTime @default(now())
+
+  user        PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  competition Competition? @relation(fields: [competitionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}
+
+model Achievement {
+  id          String @id @default(cuid())
+  key         String @unique
+  name        String
+  description String
+  category    String // "solving" | "competition" | "social" | "streak"
+  icon        String
+  xpReward    Int    @default(0)
+
+  userAchievements UserAchievement[]
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime @default(now())
+
+  user        PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement  @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user PlatformUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
 }

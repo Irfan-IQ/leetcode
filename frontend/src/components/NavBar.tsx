@@ -1,15 +1,22 @@
-"use client";
-import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
-import { Users, LayoutDashboard, LogOut, Settings, User as UserIcon, Bell, ChevronDown, type LucideIcon } from "lucide-react";
+import {
+  Users,
+  LayoutDashboard,
+  Swords,
+  LogOut,
+  Settings,
+  User as UserIcon,
+  ChevronDown,
+  type LucideIcon,
+} from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { Logo } from "./Logo";
 
 export function NavBar() {
   const { user, loading, logout } = useAuth();
-  const router = useRouter();
-  const pathname = usePathname();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -24,18 +31,19 @@ export function NavBar() {
   async function doLogout() {
     setMenu(false);
     await logout();
-    router.push("/login");
+    navigate("/login");
   }
 
   const links = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/users", label: "Directory", icon: Users },
+    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { to: "/users", label: "Directory", icon: Users },
+    { to: "/rooms", label: "Rooms", icon: Swords },
   ];
 
   return (
     <nav className="border-b border-hairline bg-bg/80 backdrop-blur-xl sticky top-0 z-30">
       <div className="max-w-6xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-6">
-        <Link href={user ? "/dashboard" : "/"} className="flex items-center gap-2.5 group">
+        <Link to={user ? "/dashboard" : "/"} className="flex items-center gap-2.5 group">
           <Logo size={22} />
           <span className="text-white font-semibold tracking-tight">SastraCode</span>
         </Link>
@@ -45,11 +53,11 @@ export function NavBar() {
         ) : user ? (
           <div className="flex items-center gap-1">
             {links.map((l) => {
-              const active = pathname === l.href || pathname.startsWith(l.href + "/");
+              const active = pathname === l.to || pathname.startsWith(l.to + "/");
               return (
                 <Link
-                  key={l.href}
-                  href={l.href}
+                  key={l.to}
+                  to={l.to}
                   className={`px-3 h-9 inline-flex items-center gap-1.5 rounded-md text-sm transition-colors ${
                     active ? "text-white bg-panel2" : "text-muted hover:text-white hover:bg-panel2/60"
                   }`}
@@ -59,13 +67,6 @@ export function NavBar() {
                 </Link>
               );
             })}
-            <button
-              className="relative px-2.5 h-9 inline-flex items-center rounded-md text-muted hover:text-white hover:bg-panel2/60 transition"
-              aria-label="Notifications"
-              title="Notifications arriving in Phase 3B"
-            >
-              <Bell size={16} />
-            </button>
 
             <div className="relative" ref={menuRef}>
               <button
@@ -82,10 +83,10 @@ export function NavBar() {
                     <div className="text-white text-sm font-medium truncate">{user.displayName}</div>
                     <div className="text-muted text-xs truncate">@{user.username}</div>
                   </div>
-                  <MenuLink href={`/u/${user.username}`} icon={UserIcon} onClick={() => setMenu(false)}>
-                    Developer profile
+                  <MenuLink to={`/u/${user.username}`} icon={UserIcon} onClick={() => setMenu(false)}>
+                    Profile
                   </MenuLink>
-                  <MenuLink href="/settings" icon={Settings} onClick={() => setMenu(false)}>
+                  <MenuLink to="/settings" icon={Settings} onClick={() => setMenu(false)}>
                     Settings
                   </MenuLink>
                   <button
@@ -100,8 +101,15 @@ export function NavBar() {
           </div>
         ) : (
           <div className="flex items-center gap-2 text-sm">
-            <Link href="/login" className="text-muted hover:text-white px-3 py-1.5">Log in</Link>
-            <Link href="/register" className="btn-primary">Get started</Link>
+            <Link to="/users" className="text-muted hover:text-white px-3 py-1.5 hidden sm:inline">
+              Directory
+            </Link>
+            <Link to="/login" className="text-muted hover:text-white px-3 py-1.5">
+              Log in
+            </Link>
+            <Link to="/register" className="btn-primary">
+              Get started
+            </Link>
           </div>
         )}
       </div>
@@ -110,18 +118,22 @@ export function NavBar() {
 }
 
 function MenuLink({
-  href,
+  to,
   icon: Icon,
   children,
   onClick,
 }: {
-  href: string;
+  to: string;
   icon: LucideIcon;
   children: React.ReactNode;
   onClick?: () => void;
 }) {
   return (
-    <Link href={href} onClick={onClick} className="px-3 py-2 text-sm text-slate-300 hover:bg-panel2 inline-flex items-center gap-2 w-full">
+    <Link
+      to={to}
+      onClick={onClick}
+      className="px-3 py-2 text-sm text-slate-300 hover:bg-panel2 inline-flex items-center gap-2 w-full"
+    >
       <Icon size={14} />
       {children}
     </Link>
@@ -136,8 +148,14 @@ export function Avatar({
   size?: number;
 }) {
   if (user.avatarUrl) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={user.avatarUrl} alt={user.displayName} style={{ width: size, height: size }} className="rounded-full object-cover border border-line" />;
+    return (
+      <img
+        src={user.avatarUrl}
+        alt={user.displayName}
+        style={{ width: size, height: size }}
+        className="rounded-full object-cover border border-line"
+      />
+    );
   }
   return (
     <div

@@ -1,3 +1,5 @@
+import { http } from "./http";
+
 export interface PlatformUser {
   id: string;
   email: string;
@@ -5,6 +7,8 @@ export interface PlatformUser {
   displayName: string;
   avatarUrl: string | null;
   bio: string | null;
+  profileVisible?: boolean;
+  friendsOpen?: boolean;
   xp: number;
   level: string;
   rating: number;
@@ -26,38 +30,59 @@ export interface LeetCodeConnectionDTO {
   lastSyncedAt: string | null;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    cache: "no-store",
-    credentials: "include",
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-    ...init,
-  });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || `Request failed: ${res.status}`);
-  }
-  return (await res.json()) as T;
-}
-
 export const authApi = {
-  me: () => request<{ user: PlatformUser | null; leetcodeConnection?: LeetCodeConnectionDTO | null }>("/api/auth/me"),
-  register: (body: { displayName: string; email: string; username: string; password: string }) =>
-    request<{ user: PlatformUser }>("/api/auth/register", { method: "POST", body: JSON.stringify(body) }),
-  login: (identifier: string, password: string) =>
-    request<{ user: PlatformUser }>("/api/auth/login", { method: "POST", body: JSON.stringify({ identifier, password }) }),
-  logout: () => request<{ ok: true }>("/api/auth/logout", { method: "POST" }),
-  updateProfile: (body: Partial<{ displayName: string; bio: string | null; avatarUrl: string | null; profileVisible: boolean; friendsOpen: boolean }>) =>
-    request<{ user: PlatformUser }>("/api/account/profile", { method: "PATCH", body: JSON.stringify(body) }),
-  changePassword: (currentPassword: string, newPassword: string) =>
-    request<{ ok: true }>("/api/account/password", { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) }),
-  previewLeetCode: (username: string) =>
-    request<{ profile: { username: string; realName: string | null; avatar: string | null; country: string | null; ranking: number | null } }>(
-      `/api/leetcode/preview?username=${encodeURIComponent(username)}`,
-    ),
-  connectLeetCode: (username: string) =>
-    request<{ connection: LeetCodeConnectionDTO }>("/api/leetcode/connect", { method: "POST", body: JSON.stringify({ username }) }),
-  issueVerifyToken: () => request<{ token: string; instructions: string }>("/api/leetcode/verify/token", { method: "POST" }),
-  verifyLeetCode: () => request<{ verified: boolean; reason?: string }>("/api/leetcode/verify", { method: "POST" }),
-  disconnectLeetCode: () => request<{ ok: true }>("/api/leetcode/connect", { method: "DELETE" }),
+  me: async () =>
+    (await http.get<{ user: PlatformUser | null; leetcodeConnection?: LeetCodeConnectionDTO | null }>("/api/auth/me")).data,
+
+  register: async (body: { displayName: string; email: string; username: string; password: string }) =>
+    (await http.post<{ user: PlatformUser }>("/api/auth/register", body)).data,
+
+  login: async (identifier: string, password: string) =>
+    (await http.post<{ user: PlatformUser }>("/api/auth/login", { identifier, password })).data,
+
+  logout: async () => (await http.post<{ ok: true }>("/api/auth/logout")).data,
+
+  forgotPassword: async (email: string) =>
+    (await http.post<{ ok: true; message: string; devResetUrl?: string }>("/api/auth/forgot-password", { email })).data,
+
+  resetPassword: async (token: string, newPassword: string) =>
+    (await http.post<{ ok: true; message: string }>("/api/auth/reset-password", { token, newPassword })).data,
+
+  updateProfile: async (
+    body: Partial<{
+      displayName: string;
+      bio: string | null;
+      avatarUrl: string | null;
+      profileVisible: boolean;
+      friendsOpen: boolean;
+    }>
+  ) => (await http.patch<{ user: PlatformUser }>("/api/account/profile", body)).data,
+
+  changePassword: async (currentPassword: string, newPassword: string) =>
+    (await http.post<{ ok: true }>("/api/account/password", { currentPassword, newPassword })).data,
+
+  previewLeetCode: async (username: string) =>
+    (
+      await http.get<{
+        profile: {
+          username: string;
+          realName: string | null;
+          avatar: string | null;
+          country: string | null;
+          ranking: number | null;
+        };
+      }>("/api/leetcode/preview", { params: { username } })
+    ).data,
+
+  connectLeetCode: async (username: string) =>
+    (await http.post<{ connection: LeetCodeConnectionDTO }>("/api/leetcode/connect", { username })).data,
+
+  issueVerifyToken: async () =>
+    (await http.post<{ token: string; instructions: string }>("/api/leetcode/verify/token")).data,
+
+  verifyLeetCode: async () =>
+    (await http.post<{ verified: boolean; reason?: string }>("/api/leetcode/verify")).data,
+
+  disconnectLeetCode: async () =>
+    (await http.delete<{ ok: true }>("/api/leetcode/connect")).data,
 };
