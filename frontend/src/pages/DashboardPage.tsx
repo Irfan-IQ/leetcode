@@ -97,10 +97,9 @@ function Inner() {
         }
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <PlatformMetric icon={Trophy} label="Level" value={user?.level ?? "Bronze"} tone="text-gold" />
         <PlatformMetric icon={Target} label="XP" value={user?.xp.toLocaleString() ?? "0"} sub="total" />
-        <PlatformMetric icon={Trophy} label="Rating" value={user?.rating.toString() ?? "1200"} sub="competitive" />
         <PlatformMetric
           icon={Flame}
           label="Streak"

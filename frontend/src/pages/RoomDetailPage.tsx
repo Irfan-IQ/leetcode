@@ -329,7 +329,6 @@ function Inner() {
                 <div className="flex items-center gap-4 shrink-0">
                   <div className="text-right text-xs hidden sm:block">
                     <div className="text-white font-medium">{m.dailyWins}D · {m.weeklyWins}W wins</div>
-                    <div className="text-muted">{m.rating} rating</div>
                   </div>
                   {isAdmin && m.role !== "owner" && m.userId !== user?.id && (
                     <button

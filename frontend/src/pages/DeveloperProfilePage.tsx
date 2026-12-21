@@ -68,10 +68,9 @@ export function DeveloperProfilePage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Stat label="Level" value={profile.level} tone="text-gold" icon={Trophy} />
         <Stat label="XP" value={profile.xp.toLocaleString()} icon={Target} />
-        <Stat label="Rating" value={profile.rating.toString()} icon={Trophy} />
         <Stat label="Streak" value={`${profile.streakCurrent}d`} icon={Flame} sub={`best ${profile.streakLongest}`} />
       </div>
 
