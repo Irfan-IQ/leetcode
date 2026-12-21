@@ -14,6 +14,7 @@ import {
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/lib/authContext";
 import { usersApi } from "@/lib/usersApi";
+import { authApi } from "@/lib/authApi";
 import type { DashboardPayload } from "@/lib/types";
 import { ProfileCard } from "@/components/ProfileCard";
 import { StatsGrid } from "@/components/StatsGrid";
@@ -70,6 +71,21 @@ function Inner() {
     }
   }
 
+  async function reconnect() {
+    if (!leetcodeConnection?.username) return;
+    setSyncing(true);
+    try {
+      await authApi.connectLeetCode(leetcodeConnection.username);
+      await refresh();
+      setLoadError(null);
+      toast.success(`Reconnected @${leetcodeConnection.username}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "reconnect failed");
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   if (!leetcodeConnection) return <ConnectCTA />;
 
   return (
@@ -110,8 +126,21 @@ function Inner() {
       </div>
 
       {loadError ? (
-        <div className="card text-red-400 text-sm flex items-center gap-2">
-          <AlertCircle size={16} /> {loadError}
+        <div className="card flex items-center justify-between gap-4 flex-wrap">
+          <div className="text-danger text-sm flex items-center gap-2">
+            <AlertCircle size={16} />
+            <span>
+              {/user not found/i.test(loadError)
+                ? `Profile @${leetcodeConnection.username} is missing from the directory.`
+                : loadError}
+            </span>
+          </div>
+          {/user not found/i.test(loadError) && (
+            <button onClick={reconnect} disabled={syncing} className="btn-primary text-xs py-1.5 px-3">
+              {syncing ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+              Reconnect @{leetcodeConnection.username}
+            </button>
+          )}
         </div>
       ) : !data ? (
         <div className="space-y-4">
