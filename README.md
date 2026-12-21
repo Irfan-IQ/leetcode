@@ -49,6 +49,41 @@ npm run dev
 
 The frontend listens on `http://localhost:3000` and rewrites `/api/*` to the backend. Visit `/` or `/?user=<username>`.
 
+## Phase 2 — Multi-user directory
+
+The app now supports a shared directory of LeetCode profiles with per-user dashboards.
+
+### Database
+
+Prisma is used as the ORM; dev defaults to SQLite (`file:./dev.db`) for zero-setup. To switch to Postgres, change `backend/prisma/schema.prisma` provider to `postgresql`, update `DATABASE_URL`, then:
+
+```bash
+cd backend && npx prisma migrate dev
+```
+
+Entities: `LeetCodeUser`, `UserStatistics`, `UserActivity` (unique per user + date), `UserBadge`, `SyncLog`.
+
+### Sync
+
+- Each add triggers a background sync. GraphQL calls go through a concurrency limiter (`SYNC_CONCURRENCY`, default 2).
+- Retries with backoff on HTTP 429 / 5xx (`SYNC_RETRY_LIMIT`, default 3).
+- A periodic scheduler refreshes every user every `SYNC_INTERVAL_MINUTES` (default 60).
+- Failures on one user never block others; results are written to `SyncLog`.
+
+### API
+
+- `POST /api/users` `{ "username": "handle" }` — add user; 409 duplicate, 404 if LeetCode doesn't know them, 400 on invalid handle.
+- `GET  /api/users?q=&sort=solved|ranking|recent` — list.
+- `GET  /api/users/:id` / `:id/statistics` / `:id/activity` / `:id/badges` / `:id/dashboard`.
+- `POST /api/users/:id/sync` — manual refresh.
+- `DELETE /api/users/:id` — remove (cascades).
+
+### Frontend
+
+- `/` — personal dashboard from Phase 1 (unchanged).
+- `/users` — directory with search, sort, Add User modal, per-card sync & remove, Sync-all, skeletons, empty state.
+- `/users/:id` — per-user dashboard reusing the Phase 1 components. All data is scoped to the internal user id.
+
 ## Notes
 
 - No credentials or cookies are used; only public profile data via GraphQL.
