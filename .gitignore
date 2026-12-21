@@ -12,4 +12,6 @@ coverage/
 .turbo/
 .cache/
 *.tsbuildinfo
+*.db
+*.db-journal
 
