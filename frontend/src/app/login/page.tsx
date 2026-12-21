@@ -4,52 +4,52 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2, LogIn } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
+import { AuthShell } from "@/components/AuthShell";
+import { useToast } from "@/components/Toast";
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const toast = useToast();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    setError(null);
     try {
       await login(identifier, password);
+      toast.success("Welcome back");
       router.push("/dashboard");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "login failed");
+      toast.error(e instanceof Error ? e.message : "login failed");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
-      <div className="card w-full max-w-md">
-        <h1 className="text-white text-xl font-semibold">Welcome back</h1>
-        <p className="text-muted text-sm mt-1">Log in to your SastraCode account.</p>
-        <form onSubmit={submit} className="mt-5 space-y-4">
-          <div>
-            <label className="label">Email or username</label>
-            <input className="input" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required autoFocus />
+    <AuthShell eyebrow="Sign in" title="Welcome back" subtitle="Log in to your SastraCode account.">
+      <form onSubmit={submit} className="space-y-4">
+        <div>
+          <label className="label">Email or username</label>
+          <input className="input" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required autoFocus />
+        </div>
+        <div>
+          <div className="flex items-center justify-between">
+            <label className="label mb-0">Password</label>
+            <span className="text-[11px] text-subtle">Reset coming soon</span>
           </div>
-          <div>
-            <label className="label">Password</label>
-            <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </div>
-          {error && <div className="text-red-400 text-sm">{error}</div>}
-          <button type="submit" disabled={busy} className="btn-primary w-full">
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <LogIn size={14} />} Log in
-          </button>
-          <p className="text-muted text-xs text-center">
-            New here? <Link href="/register" className="text-accent">Create an account</Link>
-          </p>
-        </form>
-      </div>
-    </main>
+          <input className="input mt-1.5" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </div>
+        <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
+          {busy ? <Loader2 size={14} className="animate-spin" /> : <LogIn size={14} />} Log in
+        </button>
+        <p className="text-muted text-xs text-center pt-2">
+          New here? <Link href="/register" className="text-accent hover:underline">Create an account</Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 }
