@@ -1,10 +1,26 @@
 import { Router } from "express";
 import { z } from "zod";
+import rateLimit from "express-rate-limit";
 import { prisma } from "../db";
 import { hashPassword, verifyPassword } from "../auth/crypto";
 import { createSession, destroySession, requireAuth } from "../auth/session";
 
 export const authRouter = Router();
+
+const loginLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 8,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many login attempts, slow down." },
+});
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60_000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many accounts from this IP, try again later." },
+});
 
 const registerSchema = z.object({
   displayName: z.string().trim().min(1).max(60),
@@ -40,7 +56,7 @@ function publicUser(u: { id: string; email: string; username: string; displayNam
   };
 }
 
-authRouter.post("/register", async (req, res, next) => {
+authRouter.post("/register", registerLimiter, async (req, res, next) => {
   try {
     const body = registerSchema.parse(req.body);
     const existing = await prisma.platformUser.findFirst({
@@ -67,7 +83,7 @@ authRouter.post("/register", async (req, res, next) => {
   }
 });
 
-authRouter.post("/login", async (req, res, next) => {
+authRouter.post("/login", loginLimiter, async (req, res, next) => {
   try {
     const { identifier, password } = loginSchema.parse(req.body);
     const user = await prisma.platformUser.findFirst({
