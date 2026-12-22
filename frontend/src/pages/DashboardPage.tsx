@@ -9,7 +9,6 @@ import {
   RefreshCw,
   Target,
   Trophy,
-  type LucideIcon,
 } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/lib/authContext";
@@ -94,12 +93,25 @@ function Inner() {
         eyebrow={`Welcome, ${user?.displayName}`}
         title="Your dashboard"
         subtitle={
-          <>
-            Connected to{" "}
-            <Link to={`/users/${leetcodeConnection.leetcodeUserId}`} className="text-accent hover:underline">
-              @{leetcodeConnection.username}
-            </Link>
-          </>
+          <span className="inline-flex items-center gap-2 flex-wrap">
+            <span>
+              Connected to{" "}
+              <Link to={`/users/${leetcodeConnection.leetcodeUserId}`} className="text-accent hover:underline font-medium">
+                @{leetcodeConnection.username}
+              </Link>
+            </span>
+            <span className="inline-flex items-center gap-1.5 flex-wrap">
+              <span className="pill bg-yellow/45 text-ink">
+                <Trophy size={10} /> {user?.level ?? "Bronze"}
+              </span>
+              <span className="pill bg-accent/12 text-accent font-mono">
+                <Target size={10} /> {user?.xp.toLocaleString() ?? "0"} XP
+              </span>
+              <span className="pill bg-pink/35 text-ink font-mono">
+                <Flame size={10} /> {user?.streakCurrent ?? 0}d
+              </span>
+            </span>
+          </span>
         }
         actions={
           <>
@@ -112,32 +124,6 @@ function Inner() {
           </>
         }
       />
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <PlatformMetric
-          icon={Trophy}
-          label="Level"
-          value={user?.level ?? "Bronze"}
-          bg="bg-yellow/35 border-yellow/60"
-          iconBg="bg-yellow text-ink"
-        />
-        <PlatformMetric
-          icon={Target}
-          label="XP"
-          value={user?.xp.toLocaleString() ?? "0"}
-          sub="total earned"
-          bg="bg-accent/10 border-accent/25"
-          iconBg="bg-accent text-white"
-        />
-        <PlatformMetric
-          icon={Flame}
-          label="Streak"
-          value={`${user?.streakCurrent ?? 0}`}
-          sub={`best ${user?.streakLongest ?? 0} days`}
-          bg="bg-pink/30 border-pink/60"
-          iconBg="bg-pink text-ink"
-        />
-      </div>
 
       {loadError ? (
         <div className="card flex items-center justify-between gap-4 flex-wrap">
@@ -192,35 +178,6 @@ function Inner() {
         </>
       )}
     </main>
-  );
-}
-
-function PlatformMetric({
-  icon: Icon,
-  label,
-  value,
-  sub,
-  bg = "bg-panel border-line",
-  iconBg = "bg-bg-secondary text-ink",
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  sub?: string;
-  bg?: string;
-  iconBg?: string;
-}) {
-  return (
-    <div className={`card hover-lift border ${bg}`}>
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] uppercase tracking-[0.11em] text-ink/70 font-bold">{label}</span>
-        <span className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-sm ${iconBg}`}>
-          <Icon size={15} />
-        </span>
-      </div>
-      <div className="font-display text-2xl font-bold text-ink mt-3 tracking-tight">{value}</div>
-      {sub && <div className="text-ink/65 text-xs font-medium mt-1">{sub}</div>}
-    </div>
   );
 }
 
