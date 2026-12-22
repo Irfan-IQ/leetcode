@@ -298,14 +298,14 @@ function Inner() {
                 <div className="text-ink text-sm font-medium">Invite by SastraCode username</div>
                 <div className="text-muted text-xs">Send a direct invitation straight to another user.</div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <input
-                  className="input w-48"
+                  className="input flex-1 sm:w-48 min-w-0"
                   value={inviteUsername}
                   onChange={(e) => setInviteUsername(e.target.value)}
                   placeholder="username"
                 />
-                <button type="submit" disabled={inviting || !inviteUsername.trim()} className="btn-primary">
+                <button type="submit" disabled={inviting || !inviteUsername.trim()} className="btn-primary shrink-0">
                   {inviting ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Invite
                 </button>
               </div>

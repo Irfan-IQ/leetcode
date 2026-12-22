@@ -67,7 +67,7 @@ export function StatsGrid({
     <Stagger className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
       {cards.map((c) => (
         <StaggerItem key={c.label}>
-          <div className={`card hover-lift h-full border ${c.bg}`}>
+          <div className={`card hover-lift h-full border p-4 sm:p-5 ${c.bg}`}>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] uppercase tracking-[0.11em] text-ink/70 font-bold">
                 {c.label}

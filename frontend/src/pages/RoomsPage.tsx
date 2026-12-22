@@ -124,15 +124,15 @@ function Inner() {
           <div className="text-ink text-sm font-medium">Join with a room code</div>
           <div className="text-muted text-xs">Have a 6-character code from a friend? Enter it here.</div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <input
-            className="input w-40 font-mono uppercase tracking-widest"
+            className="input flex-1 sm:w-40 min-w-0 font-mono uppercase tracking-widest"
             value={joinCode}
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
             placeholder="ABC123"
             maxLength={10}
           />
-          <button type="submit" disabled={joining || joinCode.trim().length < 4} className="btn-ghost">
+          <button type="submit" disabled={joining || joinCode.trim().length < 4} className="btn-ghost shrink-0">
             {joining ? <Loader2 size={14} className="animate-spin" /> : null} Join
           </button>
         </div>

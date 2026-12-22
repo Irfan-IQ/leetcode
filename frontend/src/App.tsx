@@ -60,7 +60,7 @@ export function App() {
             <SocketProvider>
               <ToastProvider>
                 <IntroSequence />
-                <div className="flex min-h-screen flex-col">
+                <div className="flex min-h-screen flex-col pb-20 sm:pb-0">
                   <NavBar />
                   <div className="flex-1">
                     <AnimatedRoutes />

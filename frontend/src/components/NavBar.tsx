@@ -43,7 +43,8 @@ export function NavBar() {
   ];
 
   return (
-    <nav className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
+    <>
+      <nav className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
         <Link
           to={user ? "/dashboard" : "/"}
@@ -59,7 +60,8 @@ export function NavBar() {
           <div className="h-9 w-28 rounded-xl skeleton" />
         ) : user ? (
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 p-1 rounded-2xl border border-line bg-bg-secondary">
+            {/* Desktop/tablet nav pills */}
+            <div className="hidden sm:flex items-center gap-1 p-1 rounded-2xl border border-line bg-bg-secondary">
               {links.map((l) => {
                 const active = pathname === l.to || pathname.startsWith(l.to + "/");
                 return (
@@ -78,7 +80,7 @@ export function NavBar() {
                       />
                     )}
                     <l.icon size={14} className="relative z-10" />
-                    <span className="relative z-10 hidden sm:inline">{l.label}</span>
+                    <span className="relative z-10">{l.label}</span>
                   </Link>
                 );
               })}
@@ -155,6 +157,40 @@ export function NavBar() {
         )}
       </div>
     </nav>
+
+    {/* Mobile bottom tab bar */}
+    {user && (
+      <div
+        className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-bg/95 backdrop-blur-md px-3 pt-2"
+        style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+      >
+        <div className="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
+          {links.map((l) => {
+            const active = pathname === l.to || pathname.startsWith(l.to + "/");
+            return (
+              <Link
+                key={l.to}
+                to={l.to}
+                className={`relative flex flex-col items-center justify-center gap-1 py-2 rounded-2xl text-[11px] font-semibold transition-colors ${
+                  active ? "text-white" : "text-muted"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="mobile-nav-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-2xl bg-accent shadow-[0_2px_0_0_#5539D8]"
+                  />
+                )}
+                <l.icon size={18} className="relative z-10" />
+                <span className="relative z-10">{l.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    )}
+    </>
   );
 }
 

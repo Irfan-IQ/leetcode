@@ -79,9 +79,9 @@ export function UsersPage() {
         }
       />
 
-      <div className="flex items-center gap-2 flex-wrap">
-        <label className="relative flex-1 min-w-[220px]">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle" />
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <label className="relative flex-1 min-w-0">
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -89,7 +89,7 @@ export function UsersPage() {
             className="input pl-9"
           />
         </label>
-        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="input max-w-[200px]">
+        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="input w-full sm:max-w-[200px]">
           <option value="solved">Most solved</option>
           <option value="ranking">Best ranking</option>
           <option value="recent">Recently added</option>
