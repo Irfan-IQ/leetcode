@@ -253,8 +253,8 @@ function HeroPlayground() {
             A
           </div>
           <div>
-            <div className="font-display text-ink font-bold text-base">Developer Playground</div>
-            <div className="text-muted text-xs font-mono">@sample_dev · Rank #12,480</div>
+            <div className="font-display text-ink font-bold text-base">Anirudh</div>
+            <div className="text-muted text-xs font-mono">@anirudh_don · Rank #12,480</div>
           </div>
           <span className="ml-auto pill bg-yellow text-ink">Sample</span>
         </div>
