@@ -259,10 +259,20 @@ export async function finalizeExpiredCompetitions() {
       });
 
       for (const comp of expired) {
-        const board = await computeRoomLeaderboard(room, members, usersById, connsByUserId, lcUsersById, {
-          type,
-          window: { startsAt: comp.startsAt, endsAt: comp.endsAt, periodKey: comp.periodKey },
-        });
+        const eligibleMembers = members.filter(
+          (m) => new Date(m.joinedAt).getTime() <= new Date(comp.endsAt).getTime()
+        );
+        const board = await computeRoomLeaderboard(
+          room,
+          eligibleMembers,
+          usersById,
+          connsByUserId,
+          lcUsersById,
+          {
+            type,
+            window: { startsAt: comp.startsAt, endsAt: comp.endsAt, periodKey: comp.periodKey },
+          }
+        );
 
         const topSolved = board.entries[0]?.solvedCount ?? 0;
         const winners = topSolved > 0 ? board.entries.filter((e) => e.rank === 1) : [];
@@ -270,7 +280,7 @@ export async function finalizeExpiredCompetitions() {
 
         for (const entry of board.entries) {
           const isWinner = topSolved > 0 && entry.rank === 1;
-          await CompetitionResult.findOneAndUpdate(
+          const resultDoc = await CompetitionResult.findOneAndUpdate(
             { competitionId: comp._id, userId: entry.userId },
             {
               $setOnInsert: {
@@ -285,10 +295,11 @@ export async function finalizeExpiredCompetitions() {
                 dataComplete: entry.dataComplete,
               },
             },
-            { upsert: true }
+            { upsert: true, includeResultMetadata: true }
           );
 
-          if (isWinner) {
+          const inserted = resultDoc?.lastErrorObject?.updatedExisting === false;
+          if (isWinner && inserted) {
             await RoomMember.updateOne(
               { roomId: room._id, userId: entry.userId },
               { $inc: type === "daily" ? { dailyWins: 1 } : { weeklyWins: 1 } }
