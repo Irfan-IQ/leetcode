@@ -510,9 +510,14 @@ function LeaderboardRow({
         <Link to={`/u/${entry.username}`} className="text-ink font-semibold hover:text-accent">
           {entry.displayName}
         </Link>
-        <div className="text-muted text-xs font-mono">
-          @{entry.username}
-          {entry.leetcodeUsername ? ` · LC @${entry.leetcodeUsername}` : " · unlinked"}
+        <div className="text-muted text-xs font-mono flex items-center gap-1.5 flex-wrap">
+          <span>@{entry.username}</span>
+          <span>
+            {entry.leetcodeUsername ? `· LC @${entry.leetcodeUsername}` : "· unlinked"}
+          </span>
+          {entry.leetcodeVerified && (
+            <span className="pill bg-lime/55 text-ink text-[10px] py-0">Verified</span>
+          )}
         </div>
       </td>
       <td className="px-4 py-3 text-right font-display font-bold text-ink tabular-nums">{entry.solvedCount}</td>
@@ -541,11 +546,20 @@ function LeaderboardRow({
                 : "bg-yellow/45 text-ink"
           }`}
         >
-          {entry.dataComplete ? "Verified" : entry.dataStatus === "unlinked" ? "No LC" : entry.dataStatus}
+          {formatSyncLabel(entry)}
         </span>
       </td>
     </tr>
   );
+}
+
+function formatSyncLabel(entry: LeaderboardEntry): string {
+  if (entry.dataStatus === "unlinked") return "No LC";
+  if (entry.dataComplete || entry.dataStatus === "verified") return "Synced";
+  if (entry.dataStatus === "stale") return "Stale";
+  if (entry.dataStatus === "never_synced") return "Pending";
+  if (entry.dataStatus === "partial") return "Partial";
+  return entry.dataStatus;
 }
 
 function RoomSettingsTab({
