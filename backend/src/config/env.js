@@ -7,12 +7,26 @@ function env(name, fallback) {
   throw new Error(`Missing required env var: ${name}`);
 }
 
+const nodeEnv = env("NODE_ENV", "development");
+const isProd = nodeEnv === "production";
+
+if (isProd) {
+  const required = ["JWT_SECRET", "MONGODB_URI", "CORS_ORIGIN", "FRONTEND_URL"];
+  const missing = required.filter((k) => !process.env[k] || !process.env[k].trim());
+  if (missing.length > 0) {
+    throw new Error(`Missing required production env var(s): ${missing.join(", ")}`);
+  }
+  if (process.env.JWT_SECRET.trim() === "dev-jwt-secret-change-in-production") {
+    throw new Error("JWT_SECRET must not use the development default in production");
+  }
+}
+
 const rawOrigins = env("CORS_ORIGIN", "http://localhost:5173,http://localhost:3000");
 
 export const config = {
   port: Number(env("PORT", "4000")),
-  nodeEnv: env("NODE_ENV", "development"),
-  isProd: env("NODE_ENV", "development") === "production",
+  nodeEnv,
+  isProd,
   mongoUri: env("MONGODB_URI", "mongodb://127.0.0.1:27017/sastracode"),
   username: env("LEETCODE_USERNAME", ""),
   graphqlUrl: env("LEETCODE_GRAPHQL_URL", "https://leetcode.com/graphql"),
