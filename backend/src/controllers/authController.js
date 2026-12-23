@@ -54,8 +54,9 @@ const resetPasswordSchema = z.object({
 export async function register(req, res, next) {
   try {
     const body = registerSchema.parse(req.body);
+    const usernameLower = body.username.toLowerCase();
     const existing = await PlatformUser.findOne({
-      $or: [{ email: body.email }, { username: body.username }],
+      $or: [{ email: body.email }, { usernameLower }, { username: body.username }],
     }).lean();
     if (existing) {
       const field = existing.email === body.email ? "email" : "username";
@@ -65,6 +66,7 @@ export async function register(req, res, next) {
     const user = await PlatformUser.create({
       email: body.email,
       username: body.username,
+      usernameLower,
       displayName: body.displayName,
       passwordHash,
     });
@@ -78,8 +80,9 @@ export async function register(req, res, next) {
 export async function login(req, res, next) {
   try {
     const { identifier, password } = loginSchema.parse(req.body);
+    const lower = identifier.toLowerCase();
     const user = await PlatformUser.findOne({
-      $or: [{ email: identifier.toLowerCase() }, { username: identifier }],
+      $or: [{ email: lower }, { usernameLower: lower }, { username: identifier }],
     });
     if (!user) return res.status(401).json({ error: "invalid credentials" });
     const ok = await verifyPassword(password, user.passwordHash);

@@ -5,6 +5,7 @@ const platformUserSchema = new mongoose.Schema(
     legacyId: { type: String, index: true, sparse: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     username: { type: String, required: true, unique: true, trim: true },
+    usernameLower: { type: String, lowercase: true, trim: true, unique: true, sparse: true },
     displayName: { type: String, required: true, trim: true },
     passwordHash: { type: String, required: true },
     avatarUrl: { type: String, default: null },
@@ -22,6 +23,13 @@ const platformUserSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+platformUserSchema.pre("validate", function setUsernameLower(next) {
+  if (typeof this.username === "string" && this.username.trim()) {
+    this.usernameLower = this.username.trim().toLowerCase();
+  }
+  next();
+});
 
 platformUserSchema.index({ xp: -1 });
 platformUserSchema.index({ rating: -1 });

@@ -183,7 +183,9 @@ export async function inviteUser(req, res, next) {
     if (!requester || !["owner", "admin"].includes(requester.role)) {
       return res.status(403).json({ error: "Only owners or admins can send invitations" });
     }
-    const target = await PlatformUser.findOne({ username }).lean();
+    const target = await PlatformUser.findOne({
+      $or: [{ usernameLower: username.toLowerCase() }, { username }],
+    }).lean();
     if (!target) return res.status(404).json({ error: `User "@${username}" not found` });
 
     const alreadyMember = await RoomMember.exists({ roomId: room._id, userId: target._id });

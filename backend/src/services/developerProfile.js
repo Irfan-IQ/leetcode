@@ -54,7 +54,11 @@ export async function getDeveloperProfile(platformUserId) {
 }
 
 export async function getDeveloperProfileByUsername(username) {
-  const u = await PlatformUser.findOne({ username }).lean();
+  if (typeof username !== "string" || !username.trim()) return null;
+  const trimmed = username.trim();
+  const u = await PlatformUser.findOne({
+    $or: [{ usernameLower: trimmed.toLowerCase() }, { username: trimmed }],
+  }).lean();
   if (!u) return null;
   return getDeveloperProfile(u._id.toString());
 }
