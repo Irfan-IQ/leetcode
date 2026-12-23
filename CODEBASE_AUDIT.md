@@ -284,3 +284,125 @@ However, **four major gaps currently separate the repository from a production-r
 | `frontend/src/components/{BadgesCard,ProfileCard,UserCard,NavBar}.tsx` | 🟢 UX | Add `loading="lazy"` and `onError` image fallback |
 | `frontend/public/favicon.svg` | 🟢 UI | Replace leftover green gradient with purple `Logo.tsx` gradient |
 | `frontend/tsconfig.json` | 🟢 DX | Enable `noUnusedLocals` & `noUnusedParameters` |
+
+---
+
+## 9. Verification — What's True vs Not
+
+Re-checked against live `main` (`42bcbd3`). Audit was written on `7358202`; only diff since is this audit file itself. Below = each major claim's status.
+
+### 9.1 Confirmed TRUE (verified in current code)
+
+**Security**
+- `POST/GET /api/users`, `POST /api/users/:id/sync`, `DELETE /api/users/:id` have **no** `requireAuth` — `backend/src/routes/users.js` is bare.
+- `POST /api/cache/clear` unauthenticated — `backend/src/routes/index.js:8`.
+- `JWT_SECRET` falls back to `"dev-jwt-secret-change-in-production"` with no prod guard — `backend/src/config/env.js:28`.
+- No `helmet`, no Origin/CSRF check, CORS rejection throws → 500 — `backend/src/app.js:27`.
+- Rate limits only on `/auth/*`; rest of API unthrottled.
+
+**Competition integrity / bugs**
+- `acceptedSubmissions: stats.submissions.all` — stores total, not AC — `backend/src/services/sync.js:130`. **Confirmed bug.**
+- `submissionDataStatus = "verified"` set when latest submissions sync succeeded, unrelated to identity — `sync.js:204`. Surfaced as "Verified" pill — **misleading, confirmed.**
+- Non-atomic win `$inc` — `competitionService.js:294-297` runs `RoomMember.updateOne $inc` after `findOneAndUpdate` upsert without checking whether the result doc was newly inserted. Re-runs double-count. **Confirmed.**
+- `fetchRecent(u.username, 15, true)` live on every `GET /api/users/:id/dashboard` — `userDashboard.js:56`. **Confirmed.**
+- Late-joiner filter missing in `finalizeExpiredCompetitions` (no `joinedAt < endsAt` check). **Confirmed.**
+
+**UI / theme leftovers**
+- `text-amber-300` at `JoinRoomPage.tsx:118`, `text-red-300` at `ResetPasswordPage.tsx:39`, `text-red-400` at `ErrorBoundary.tsx:21` + `JoinRoomPage.tsx:44`, `text-black` at `OnboardingConnectPage.tsx:140,162`. **All present.**
+- `favicon.svg` is still the emerald gradient (`#34d399 → #059669`). **Confirmed.**
+
+**Config / structure**
+- 15 `<Route>` entries in `App.tsx`. **Correct.**
+- Auth rate limits are `10/min login`, `10/hour register`, `10/15min reset` — matches audit, contradicts older commit message. **Confirmed.**
+- `SYNC_INTERVAL_MINUTES` env read in `env.js:24` but never consumed. **Confirmed unused.**
+
+Spot-checks agree with audit on: unauthenticated directory routes, missing bio-token UI, N+1 leaderboard pattern, stub developer profile fields, missing email transport (controller only logs + returns `devResetUrl`), `legacyId` fields scattered across 7 models.
+
+### 9.2 Minor Nits in the Audit (still essentially correct)
+
+- "**20–26 uncached LeetCode HTTP requests**" — on a worst-case sync with all 20 submissions new; cached-difficulty case is fewer. Bound is right; typical is lower.
+- "**3 × members.length** sequential/parallel `.find`" — technically some of them run via `Promise.all` in parallel, but round-trip count is accurate.
+- README drift line about `8/min` and `5/hour` cites commit `ad487da`, not in the current `git log --oneline -5`; may be further back in history but still accurate description of the drift.
+
+### 9.3 Could Not Independently Verify (needs runtime)
+
+- DST off-by-one-hour in `localMidnightUtc` — logic is suspicious as audit describes (single-shot offset vs iterative convergence) but requires a DST test case to prove. Treat as plausible, not confirmed.
+- `undici` hang behaviour under 429/Cloudflare — the missing timeout is visible in `graphql/client.js`; actual hang observed only in prod.
+- LeetCode 20-submission cap breaking fair play — true as a product constraint from the API, not something the repo itself violates.
+
+### 9.4 Nothing in the Audit Was Found to Be False
+
+Every spot-checked claim matched current source. Treat the audit as accurate baseline.
+
+---
+
+## 10. Implementation Roadmap (Execution Plan)
+
+Ordered for shippability. Each item: scope → files → acceptance. Skip to the phase that matches your appetite.
+
+### Phase 0 — Stop the Bleeding (1–2 days)
+Goal: make the app not-dangerous to leave on the internet.
+
+1. **Lock down mutating routes.** Add `requireAuth` to all of `POST/DELETE /api/users*`, `POST /api/users/:id/sync`, `POST /api/cache/clear`. For `DELETE`, also require the caller to own the linked `LeetCodeConnection` (or be an admin flag you add on `PlatformUser`).
+   - Files: `backend/src/routes/users.js`, `backend/src/routes/index.js`, `backend/src/controllers/usersController.js`.
+   - Done when: unauthenticated `curl` to any of these returns `401`.
+2. **Fail fast on missing secrets in prod.** In `env.js`, if `NODE_ENV === "production"` and any of `JWT_SECRET`, `MONGODB_URI`, `CORS_ORIGIN`, `FRONTEND_URL` is missing → `throw`.
+3. **Fix the `acceptedSubmissions` bug.** Either extend `stats.js` to return `acSubs` and store it, or at minimum rename the field so UI/DB don't lie. One-line change in `sync.js:130`.
+4. **Rename the misleading "Verified" pill.** In `RoomDetailPage.tsx:544` show `"Synced"` / `"Stale"` based on `submissionDataStatus`. Reserve "Verified" copy for `LeetCodeConnection.verified === true`.
+5. **Idempotent win increment.** Switch `CompetitionResult.findOneAndUpdate` to `{ upsert: true, includeResultMetadata: true }`; only `$inc` `dailyWins/weeklyWins` when `res.lastErrorObject.updatedExisting === false`. Also filter `members` to those with `joinedAt <= comp.endsAt` before scoring.
+6. **Hardening quick wins.** Add `helmet`, restrict `avatarUrl` to `http(s):`, mask 500 `err.message` in prod, return `callback(null, false)` on CORS reject.
+
+**Exit criteria:** `curl` abuse can't nuke the directory, prod can't boot with a dev secret, leaderboards don't double-count on cron retry, and the "Verified" lie is gone.
+
+### Phase 1 — Trust & Product Completeness (3–5 days)
+
+1. **Email transport.** Pick one (Resend is lowest-friction). Add `MAIL_FROM`, `RESEND_API_KEY` to `env.js` + `render.yaml`. Wire into `authController.forgotPassword`. Keep `devResetUrl` behind `!isProd`.
+2. **Bio-token ownership flow, restored.** Re-add the step to `OnboardingConnectPage` + `SettingsPage` using the existing `issueToken` / `verify` endpoints. Reject a second account trying to `connect` an already-`verified` handle. Ranked rooms may read `LeetCodeConnection.verified` to decide scoring eligibility.
+3. **Case-insensitive usernames.** Add `usernameLower` indexed field on `PlatformUser`; write both; query by lower; migrate existing docs in a one-shot script.
+4. **Decide the gamification story.** Either (a) implement `XP`/`Level`/`Streak` compute jobs off `UserActivity` + `CompetitionResult`, or (b) delete those fields from `DashboardPage`, `DeveloperProfilePage`, `SettingsPage` and the related `PlatformUser` columns. **Default recommendation: hide now, implement later** — don't ship fake numbers.
+5. **Room completeness.**
+   - Enforce `allowLateJoin` in `joinRoomDoc` + `respondInvitation`.
+   - Add "Join room" CTA on `/rooms/:id` for non-members of public rooms; hide "Sync members" unless role ≥ member.
+   - Respect `room.competitionType` — don't render Daily tab in a weekly-only room.
+   - Admin hierarchy: block admin-on-admin removal unless caller is owner.
+   - Validate `timezone` against `Intl.supportedValuesOf("timeZone")`; reject `maxMembers < currentMemberCount`.
+   - Expose `transferOwnership`, invite revoke, `inviteCode` rotation in Settings tab.
+6. **Cascade-delete orphans.** In `usersController.remove`, also `deleteMany` on `LeetCodeSubmission`, `SyncLog`, and `$unset` `LeetCodeConnection.leetcodeUserId`.
+7. **Theme cleanup pass.** Grep for `text-amber-300`, `text-red-300`, `text-red-400`, `text-black on bg-accent`; replace with high-contrast tokens from your bright theme. Swap `favicon.svg` for the purple `Logo.tsx` gradient.
+
+### Phase 2 — Performance (2–4 days)
+
+1. **`ProblemMeta` cache.** New collection `{ titleSlug, difficulty, updatedAt }`. In `recent.js`, bulk-read existing, fetch only misses, bulk-upsert. Wrap in an in-memory LRU for hot path. Expect ≥95% hit rate after week 1.
+2. **Kill live GraphQL on dashboard reads.** In `userDashboard.js`, replace `fetchRecent(...)` with `LeetCodeSubmission.find(...).sort({ submittedAt: -1 }).limit(15)`.
+3. **Undici hardening.** Add `headersTimeout: 10_000`, `bodyTimeout: 15_000`, `AbortSignal.timeout(20_000)`; check `statusCode` and sniff `content-type` before `res.body.json()` (Cloudflare returns HTML).
+4. **Leaderboard aggregation.** Replace `3 × members.length` `.find()` with a single `$match` + `$group` on `LeetCodeSubmission`, deduping `(leetcodeUserId, titleSlug)`, counting by difficulty, taking `$max(submittedAt)`. Skip the periods the room doesn't use.
+5. **Pagination.** Add `?page`/`?limit` (cap 50) to `GET /api/users`, `GET /api/developers`, rooms `discover`. Push sort into MongoDB.
+6. **Scheduler discipline.** Guard `runSyncTick` with `let running = false`; split users into priority tiers (active-room members hourly, stale users every 6–24h). Drop `SYNC_INTERVAL_MINUTES` or wire it.
+7. **TTL + bounds.** TTL index on `SyncLog.createdAt` (30d). `TtlCache` → LRU with singleflight.
+8. **Frontend splits.** `React.lazy` the heavy pages. Debounce `UsersPage` search + `AbortController`. Replace browser `syncAll` with `POST /api/users/sync-all`. Gate Socket.IO on `user` present; handle `connect` reconnect to re-emit `room:join`.
+
+### Phase 3 — Quality, Growth, Differentiation (ongoing)
+
+1. **Tests.** Vitest + `mongodb-memory-server`. Priority: `competitionService` (tie-breakers, DST, idempotency), auth tokenVersion, room permissions.
+2. **CI.** `.github/workflows/ci.yml` running `node --check`, `tsc --noEmit`, `vite build`, tests, on PR.
+3. **DX.** ESLint + Prettier, `noUnusedLocals/Parameters`, `.nvmrc`, `pnpm run dev` quickstart.
+4. **Observability.** `pino` request logger, Sentry (backend + frontend), `/api/health` extended to include last sync timestamps.
+5. **DST-safe windows.** Replace single-shot offset in `localMidnightUtc` with `Intl.DateTimeFormat` iterative convergence or swap in `luxon`.
+6. **Retention.** Daily/weekly digests to email/Discord webhook; `room:invited` badge in NavBar; live countdown in `RoomDetailPage`; emit `room:updated` on cron finalize.
+7. **Clarify the two directories.** Either merge `/api/users` (handle watchlist) and `/api/developers` (SastraCode community) into one surface, or clearly separate the nav entry. Document the pick.
+8. **README + docs refresh.** Sync endpoint list, rate-limit numbers, email section.
+
+### Suggested timeline
+- Week 1: Phase 0 + start Phase 1 (email, bio-token).
+- Week 2: Finish Phase 1 (rooms, cascade, theme).
+- Week 3: Phase 2 (perf).
+- Week 4+: Phase 3 rolling.
+
+### Definition of "Prod-Ready"
+- No unauthenticated mutations.
+- No hardcoded prod secrets.
+- No fake gamification numbers in UI.
+- Leaderboards survive cron retries.
+- `GET /api/users/:id/dashboard` responds in <300ms p50 with no outbound LeetCode call.
+- Password reset actually emails.
+- CI green on every PR.
