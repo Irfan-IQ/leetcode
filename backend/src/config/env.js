@@ -47,4 +47,6 @@ export const config = {
   cookieDomain: env("COOKIE_DOMAIN", "") || undefined,
   passwordResetTtlMinutes: Number(env("PASSWORD_RESET_TTL_MINUTES", "30")),
   frontendUrl: env("FRONTEND_URL", "http://localhost:5173"),
+  resendApiKey: env("RESEND_API_KEY", ""),
+  mailFrom: env("MAIL_FROM", ""),
 };

@@ -4,6 +4,7 @@ import { config } from "../config/env.js";
 import { hashPassword, hashToken, newResetToken, verifyPassword } from "../utils/crypto.js";
 import { clearAuthCookie, issueAuthCookie } from "../middleware/auth.js";
 import { serializeConnection } from "../services/leetcodeConnection.js";
+import { sendPasswordResetEmail } from "../utils/email.js";
 
 export function publicUser(u) {
   return {
@@ -139,6 +140,16 @@ export async function forgotPassword(req, res, next) {
       if (!config.isProd) {
         console.log(`[auth] Password reset link for ${email}: ${resetUrl}`);
         response.devResetUrl = resetUrl;
+      }
+
+      try {
+        await sendPasswordResetEmail({
+          to: email,
+          resetUrl,
+          ttlMinutes: config.passwordResetTtlMinutes,
+        });
+      } catch (err) {
+        console.error("[auth] failed to send reset email:", err instanceof Error ? err.message : "unknown");
       }
     }
 
