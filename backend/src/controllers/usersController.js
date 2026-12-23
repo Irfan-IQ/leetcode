@@ -1,8 +1,10 @@
 import mongoose from "mongoose";
 import {
   LeetCodeConnection,
+  LeetCodeSubmission,
   LeetCodeUser,
   PlatformUser,
+  SyncLog,
   UserStatistics,
   UserActivity,
   UserBadge,
@@ -167,6 +169,9 @@ export async function remove(req, res, next) {
       UserStatistics.deleteMany({ userId: exists._id }),
       UserActivity.deleteMany({ userId: exists._id }),
       UserBadge.deleteMany({ userId: exists._id }),
+      LeetCodeSubmission.deleteMany({ leetcodeUserId: exists._id }),
+      SyncLog.deleteMany({ userId: exists._id }),
+      LeetCodeConnection.updateMany({ leetcodeUserId: exists._id }, { $unset: { leetcodeUserId: "" } }),
       LeetCodeUser.deleteOne({ _id: exists._id }),
     ]);
 
