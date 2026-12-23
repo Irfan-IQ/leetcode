@@ -37,5 +37,5 @@ export async function fetchStats(username) {
   const acceptanceRate =
     acSubs !== null && submissions.all > 0 ? (acSubs / submissions.all) * 100 : null;
 
-  return { solved, submissions, totals, acceptanceRate };
+  return { solved, submissions, totals, acceptedSubmissions: acSubs, acceptanceRate };
 }

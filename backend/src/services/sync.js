@@ -127,7 +127,7 @@ async function syncOne({ username, userId }) {
             totalMedium: stats.totals.medium,
             totalHard: stats.totals.hard,
             totalSubmissions: stats.submissions.all,
-            acceptedSubmissions: stats.submissions.all,
+            acceptedSubmissions: stats.acceptedSubmissions ?? 0,
             acceptanceRate: stats.acceptanceRate,
             contestRating: contest?.rating ?? null,
             contestsAttended: contest?.attended ?? null,
