@@ -17,6 +17,7 @@ const platformUserSchema = new mongoose.Schema(
     streakCurrent: { type: Number, default: 0 },
     streakLongest: { type: Number, default: 0 },
     tokenVersion: { type: Number, default: 0 },
+    isAdmin: { type: Boolean, default: false },
     lastSeenAt: { type: Date, default: null },
   },
   { timestamps: true }

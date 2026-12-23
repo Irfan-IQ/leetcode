@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import {
+  LeetCodeConnection,
   LeetCodeUser,
+  PlatformUser,
   UserStatistics,
   UserActivity,
   UserBadge,
@@ -152,6 +154,14 @@ export async function remove(req, res, next) {
     if (!validObjectId(req.params.id)) return res.status(404).json({ error: "user not found" });
     const exists = await LeetCodeUser.findById(req.params.id).select("_id").lean();
     if (!exists) return res.status(404).json({ error: "user not found" });
+
+    const [caller, ownsConnection] = await Promise.all([
+      PlatformUser.findById(req.userId).select("isAdmin").lean(),
+      LeetCodeConnection.exists({ platformUserId: req.userId, leetcodeUserId: exists._id }),
+    ]);
+    if (!caller?.isAdmin && !ownsConnection) {
+      return res.status(403).json({ error: "only the owner or an admin can remove this profile" });
+    }
 
     await Promise.all([
       UserStatistics.deleteMany({ userId: exists._id }),
