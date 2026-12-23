@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import mongoose from "mongoose";
 import {
+  Competition,
   LeetCodeConnection,
   LeetCodeUser,
   PlatformUser,
@@ -25,8 +26,33 @@ function generateRoomCode() {
   return out;
 }
 
-function generateInviteCode() {
+export function generateInviteCode() {
   return crypto.randomBytes(12).toString("base64url");
+}
+
+export async function assertLateJoinAllowed(room) {
+  if (room.allowLateJoin) return;
+  const now = new Date();
+  const active = await Competition.exists({
+    roomId: room._id,
+    status: "active",
+    startsAt: { $lte: now },
+    endsAt: { $gt: now },
+  });
+  if (active) {
+    throw Object.assign(
+      new Error("Late joins are disabled while a competition period is active"),
+      { status: 403 }
+    );
+  }
+}
+
+export async function rotateRoomInviteCode(roomId) {
+  let inviteCode = generateInviteCode();
+  while (await Room.exists({ inviteCode })) {
+    inviteCode = generateInviteCode();
+  }
+  return Room.findByIdAndUpdate(roomId, { $set: { inviteCode } }, { returnDocument: "after" }).lean();
 }
 
 export function buildInviteUrl(inviteCode) {
@@ -192,6 +218,8 @@ export async function previewRoomByInviteCode(inviteCode, viewerUserId) {
 async function joinRoomDoc(room, userId) {
   const existing = await RoomMember.findOne({ roomId: room._id, userId });
   if (existing) return { alreadyMember: true, roomId: room._id.toString() };
+
+  await assertLateJoinAllowed(room);
 
   const count = await RoomMember.countDocuments({ roomId: room._id });
   if (count >= room.maxMembers) {

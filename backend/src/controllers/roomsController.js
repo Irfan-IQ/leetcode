@@ -1,16 +1,34 @@
 import { z } from "zod";
 import { PlatformUser, Room, RoomInvitation, RoomMember, Competition, CompetitionResult } from "../models/index.js";
 import {
+  assertLateJoinAllowed,
   createRoom,
   getRoomDetail,
   joinByInviteCode,
   joinByRoomCode,
   listRoomsForUser,
   previewRoomByInviteCode,
+  rotateRoomInviteCode,
   serializeRoomSummary,
   syncRoomMembers,
 } from "../services/roomService.js";
 import { emitRoomUpdate, getIO } from "../sockets/index.js";
+
+function isValidTimeZone(tz) {
+  try {
+    Intl.DateTimeFormat(undefined, { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const timezoneSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(60)
+  .refine(isValidTimeZone, "Invalid IANA timezone");
 
 const createRoomSchema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -20,7 +38,7 @@ const createRoomSchema = z.object({
   competitionType: z.enum(["daily", "weekly", "both"]).optional(),
   allowLateJoin: z.boolean().optional(),
   allowHistoricalScoring: z.boolean().optional(),
-  timezone: z.string().trim().min(1).max(60).optional(),
+  timezone: timezoneSchema.optional(),
 });
 
 const updateRoomSchema = z.object({
@@ -31,7 +49,7 @@ const updateRoomSchema = z.object({
   competitionType: z.enum(["daily", "weekly", "both"]).optional(),
   allowLateJoin: z.boolean().optional(),
   allowHistoricalScoring: z.boolean().optional(),
-  timezone: z.string().trim().min(1).max(60).optional(),
+  timezone: timezoneSchema.optional(),
 });
 
 export async function list(req, res, next) {
@@ -108,6 +126,14 @@ export async function update(req, res, next) {
     if (!membership || !["owner", "admin"].includes(membership.role)) {
       return res.status(403).json({ error: "Only room owners or admins can update settings" });
     }
+    if (body.maxMembers !== undefined) {
+      const currentCount = await RoomMember.countDocuments({ roomId: req.params.id });
+      if (body.maxMembers < currentCount) {
+        return res.status(400).json({
+          error: `Max members cannot be less than current member count (${currentCount})`,
+        });
+      }
+    }
     const room = await Room.findByIdAndUpdate(req.params.id, { $set: body }, { returnDocument: "after" }).lean();
     if (!room) return res.status(404).json({ error: "Room not found" });
     emitRoomUpdate(room._id.toString(), "room:updated", { reason: "settings_changed" });
@@ -165,6 +191,13 @@ export async function removeMember(req, res, next) {
     }
     if (req.params.userId === room.ownerId.toString()) {
       return res.status(400).json({ error: "Cannot remove the room owner" });
+    }
+    const targetMember = await RoomMember.findOne({ roomId: room._id, userId: req.params.userId }).lean();
+    if (!targetMember) {
+      return res.status(404).json({ error: "Member not found" });
+    }
+    if (targetMember.role === "admin" && requester.role !== "owner") {
+      return res.status(403).json({ error: "Only the room owner can remove an admin" });
     }
     await RoomMember.deleteOne({ roomId: room._id, userId: req.params.userId });
     emitRoomUpdate(room._id.toString(), "room:updated", { reason: "member_removed" });
@@ -242,6 +275,13 @@ export async function respondInvitation(req, res, next) {
     const room = await Room.findById(inv.roomId).lean();
     if (!room) return res.status(404).json({ error: "Room no longer exists" });
 
+    try {
+      await assertLateJoinAllowed(room);
+    } catch (err) {
+      if (err.status) return res.status(err.status).json({ error: err.message });
+      throw err;
+    }
+
     const count = await RoomMember.countDocuments({ roomId: room._id });
     if (count >= room.maxMembers) {
       return res.status(400).json({ error: "This room is full" });
@@ -281,6 +321,40 @@ export async function transferOwnership(req, res, next) {
 
     emitRoomUpdate(room._id.toString(), "room:updated", { reason: "ownership_transferred" });
     res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function revokeInvitation(req, res, next) {
+  try {
+    const requester = await RoomMember.findOne({ roomId: req.params.id, userId: req.userId }).lean();
+    if (!requester || !["owner", "admin"].includes(requester.role)) {
+      return res.status(403).json({ error: "Only owners or admins can revoke invitations" });
+    }
+    const inv = await RoomInvitation.findOneAndUpdate(
+      { _id: req.params.inviteId, roomId: req.params.id, status: "pending" },
+      { $set: { status: "revoked" } },
+      { returnDocument: "after" }
+    ).lean();
+    if (!inv) return res.status(404).json({ error: "Pending invitation not found" });
+    emitRoomUpdate(req.params.id, "room:updated", { reason: "invitation_revoked" });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function rotateInvite(req, res, next) {
+  try {
+    const requester = await RoomMember.findOne({ roomId: req.params.id, userId: req.userId }).lean();
+    if (!requester || !["owner", "admin"].includes(requester.role)) {
+      return res.status(403).json({ error: "Only owners or admins can rotate the invite link" });
+    }
+    const room = await rotateRoomInviteCode(req.params.id);
+    if (!room) return res.status(404).json({ error: "Room not found" });
+    emitRoomUpdate(req.params.id, "room:updated", { reason: "invite_rotated" });
+    res.json({ room: serializeRoomSummary(room, { myRole: requester.role }) });
   } catch (err) {
     next(err);
   }

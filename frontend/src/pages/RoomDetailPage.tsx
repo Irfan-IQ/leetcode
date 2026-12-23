@@ -6,18 +6,21 @@ import {
   ArrowLeft,
   Check,
   Copy,
+  Crown,
   Globe,
   Link2,
   Loader2,
   Lock,
   LogOut,
   RefreshCw,
+  RotateCcw,
   Send,
   Settings,
   Trash2,
   Trophy,
   UserMinus,
   Users,
+  X,
 } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -57,7 +60,9 @@ function Inner() {
 
   const [inviteUsername, setInviteUsername] = useState("");
   const [inviting, setInviting] = useState(false);
+  const [joining, setJoining] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [transferTarget, setTransferTarget] = useState<{ userId: string; username: string; displayName: string } | null>(null);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -73,6 +78,12 @@ function Inner() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!data) return;
+    if (tab === "daily" && data.room.competitionType === "weekly") setTab("weekly");
+    if (tab === "weekly" && data.room.competitionType === "daily") setTab("daily");
+  }, [data, tab]);
 
   // Real-time room updates via Socket.IO
   useEffect(() => {
@@ -151,6 +162,42 @@ function Inner() {
     }
   }
 
+  async function doJoinPublic() {
+    if (!data) return;
+    setJoining(true);
+    try {
+      await roomsApi.joinByInvite(data.room.inviteCode);
+      toast.success(`Joined ${data.room.name}`);
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not join room");
+    } finally {
+      setJoining(false);
+    }
+  }
+
+  async function doRevokeInvite(inviteId: string) {
+    try {
+      await roomsApi.revokeInvitation(id, inviteId);
+      toast.success("Invitation revoked");
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to revoke invitation");
+    }
+  }
+
+  async function doTransferOwnership() {
+    if (!transferTarget) return;
+    try {
+      await roomsApi.transferOwnership(id, transferTarget.userId);
+      toast.success(`Transferred ownership to @${transferTarget.username}`);
+      setTransferTarget(null);
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to transfer ownership");
+    }
+  }
+
   if (error) {
     return (
       <main className="max-w-4xl mx-auto px-4 py-12">
@@ -194,8 +241,8 @@ function Inner() {
   }
 
   const tabs: Array<{ id: Tab; label: string }> = [
-    { id: "daily", label: "Daily" },
-    { id: "weekly", label: "Weekly" },
+    ...(room.competitionType !== "weekly" ? [{ id: "daily" as Tab, label: "Daily" }] : []),
+    ...(room.competitionType !== "daily" ? [{ id: "weekly" as Tab, label: "Weekly" }] : []),
     { id: "overall", label: "Overall" },
     { id: "members", label: `Members (${members.length})` },
     { id: "history", label: "History" },
@@ -209,9 +256,15 @@ function Inner() {
           <ArrowLeft size={14} /> Rooms
         </Link>
         <div className="flex items-center gap-2">
-          <button onClick={doSync} disabled={syncing} className="btn-ghost">
-            {syncing ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Sync members
-          </button>
+          {room.myRole ? (
+            <button onClick={doSync} disabled={syncing} className="btn-ghost">
+              {syncing ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Sync members
+            </button>
+          ) : room.visibility === "public" ? (
+            <button onClick={doJoinPublic} disabled={joining} className="btn-primary">
+              {joining ? <Loader2 size={14} className="animate-spin" /> : null} Join room
+            </button>
+          ) : null}
           {!isOwner && room.myRole && (
             <button onClick={doLeave} className="btn-danger">
               <LogOut size={14} /> Leave
@@ -336,7 +389,16 @@ function Inner() {
                   <div className="text-right text-xs hidden sm:block">
                     <div className="text-ink font-medium">{m.dailyWins}D · {m.weeklyWins}W wins</div>
                   </div>
-                  {isAdmin && m.role !== "owner" && m.userId !== user?.id && (
+                  {isOwner && m.userId !== user?.id && (
+                    <button
+                      onClick={() => setTransferTarget({ userId: m.userId, username: m.username, displayName: m.displayName })}
+                      className="btn-ghost px-2 py-1.5"
+                      title="Transfer ownership"
+                    >
+                      <Crown size={14} />
+                    </button>
+                  )}
+                  {isAdmin && m.role !== "owner" && m.userId !== user?.id && (isOwner || m.role !== "admin") && (
                     <button
                       onClick={() => doRemoveMember(m.userId, m.username)}
                       className="btn-ghost px-2 py-1.5 hover:text-red-400 hover:border-red-500/40"
@@ -354,9 +416,18 @@ function Inner() {
             <div className="card space-y-2">
               <div className="card-title">Pending outgoing invitations</div>
               {pendingInvitations.map((p) => (
-                <div key={p.id} className="text-sm text-ink/80 flex items-center justify-between py-1">
+                <div key={p.id} className="text-sm text-ink/80 flex items-center justify-between py-1 gap-2">
                   <span>@{p.invitee?.username ?? "unknown"}</span>
-                  <span className="pill bg-amber-500/15 text-amber-400">Pending</span>
+                  <div className="flex items-center gap-2">
+                    <span className="pill bg-yellow/45 text-ink">Pending</span>
+                    <button
+                      onClick={() => doRevokeInvite(p.id)}
+                      className="btn-ghost px-2 py-1 text-xs"
+                      title="Revoke invitation"
+                    >
+                      <X size={12} /> Revoke
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -417,6 +488,16 @@ function Inner() {
           message="This permanently removes the room, its members, invitations, and competition history."
           onCancel={() => setConfirmDelete(false)}
           onConfirm={doDelete}
+        />
+      )}
+
+      {transferTarget && (
+        <ConfirmDialog
+          title={`Transfer ownership to ${transferTarget.displayName}?`}
+          message={`@${transferTarget.username} will become the owner of "${room.name}". You will remain an admin.`}
+          confirmLabel="Transfer"
+          onCancel={() => setTransferTarget(null)}
+          onConfirm={doTransferOwnership}
         />
       )}
     </main>
@@ -562,6 +643,17 @@ function formatSyncLabel(entry: LeaderboardEntry): string {
   return entry.dataStatus;
 }
 
+const SETTINGS_TIMEZONES = [
+  "UTC",
+  "Asia/Kolkata",
+  "America/New_York",
+  "America/Los_Angeles",
+  "Europe/London",
+  "Europe/Berlin",
+  "Asia/Singapore",
+  "Asia/Tokyo",
+];
+
 function RoomSettingsTab({
   room,
   isOwner,
@@ -578,19 +670,48 @@ function RoomSettingsTab({
   const [description, setDescription] = useState(room.description);
   const [visibility, setVisibility] = useState(room.visibility);
   const [maxMembers, setMaxMembers] = useState(room.maxMembers);
+  const [competitionType, setCompetitionType] = useState(room.competitionType);
+  const [timezone, setTimezone] = useState(room.timezone);
+  const [allowLateJoin, setAllowLateJoin] = useState(room.allowLateJoin);
+  const [allowHistoricalScoring, setAllowHistoricalScoring] = useState(room.allowHistoricalScoring);
   const [saving, setSaving] = useState(false);
+  const [rotating, setRotating] = useState(false);
+
+  const tzOptions = SETTINGS_TIMEZONES.includes(timezone) ? SETTINGS_TIMEZONES : [timezone, ...SETTINGS_TIMEZONES];
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     try {
-      await roomsApi.update(room.id, { name, description, visibility, maxMembers: Number(maxMembers) });
+      await roomsApi.update(room.id, {
+        name,
+        description,
+        visibility,
+        maxMembers: Number(maxMembers),
+        competitionType,
+        timezone,
+        allowLateJoin,
+        allowHistoricalScoring,
+      });
       toast.success("Room settings saved");
       onSaved();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to save settings");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function rotateInviteLink() {
+    setRotating(true);
+    try {
+      await roomsApi.rotateInvite(room.id);
+      toast.success("Invite link rotated. Old link no longer works.");
+      onSaved();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to rotate invite link");
+    } finally {
+      setRotating(false);
     }
   }
 
@@ -617,9 +738,55 @@ function RoomSettingsTab({
             </select>
           </div>
           <div>
+            <label className="label">Competitions</label>
+            <select className="input" value={competitionType} onChange={(e) => setCompetitionType(e.target.value as "daily" | "weekly" | "both")}>
+              <option value="both">Daily &amp; Weekly</option>
+              <option value="daily">Daily only</option>
+              <option value="weekly">Weekly only</option>
+            </select>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
             <label className="label">Max members</label>
             <input className="input" type="number" min={2} max={200} value={maxMembers} onChange={(e) => setMaxMembers(Number(e.target.value))} />
           </div>
+          <div>
+            <label className="label">Timezone</label>
+            <select className="input" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
+              {tzOptions.map((tz) => (
+                <option key={tz} value={tz}>
+                  {tz}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label className="flex items-start gap-2.5 rounded-md border border-line bg-panel2 p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={allowLateJoin}
+              onChange={(e) => setAllowLateJoin(e.target.checked)}
+              className="mt-0.5 accent-accent"
+            />
+            <div>
+              <div className="text-ink text-xs font-medium">Allow late join</div>
+              <div className="text-muted text-[11px]">Members can join mid-period.</div>
+            </div>
+          </label>
+          <label className="flex items-start gap-2.5 rounded-md border border-line bg-panel2 p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={allowHistoricalScoring}
+              onChange={(e) => setAllowHistoricalScoring(e.target.checked)}
+              className="mt-0.5 accent-accent"
+            />
+            <div>
+              <div className="text-ink text-xs font-medium">Count prior solves</div>
+              <div className="text-muted text-[11px]">Include solves before joining.</div>
+            </div>
+          </label>
         </div>
         <div className="flex justify-end">
           <button type="submit" disabled={saving} className="btn-primary">
@@ -627,6 +794,16 @@ function RoomSettingsTab({
           </button>
         </div>
       </form>
+
+      <div className="card flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <div className="text-ink font-medium text-sm">Rotate invite link</div>
+          <div className="text-muted text-xs">Invalidate the current share link and generate a new one.</div>
+        </div>
+        <button onClick={rotateInviteLink} disabled={rotating} className="btn-ghost">
+          {rotating ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />} Rotate link
+        </button>
+      </div>
 
       {isOwner && (
         <div className="card border-red-500/30 flex items-center justify-between gap-4">

@@ -197,6 +197,12 @@ export const roomsApi = {
   invite: async (roomId: string, username: string) =>
     (await http.post(`/api/rooms/${encodeURIComponent(roomId)}/invite`, { username })).data,
 
+  revokeInvitation: async (roomId: string, inviteId: string) =>
+    (await http.delete<{ ok: true }>(`/api/rooms/${encodeURIComponent(roomId)}/invitations/${encodeURIComponent(inviteId)}`)).data,
+
+  rotateInvite: async (roomId: string) =>
+    (await http.post<{ room: RoomSummary }>(`/api/rooms/${encodeURIComponent(roomId)}/rotate-invite`)).data,
+
   respondInvitation: async (inviteId: string, action: "accept" | "decline") =>
     (await http.post<{ ok: true; status: string; roomId?: string }>(`/api/rooms/invitations/${encodeURIComponent(inviteId)}/respond`, { action })).data,
 

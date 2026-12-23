@@ -22,5 +22,7 @@ roomsRouter.delete("/:id", roomsController.remove);
 roomsRouter.post("/:id/leave", roomsController.leave);
 roomsRouter.delete("/:id/members/:userId", roomsController.removeMember);
 roomsRouter.post("/:id/invite", roomsController.inviteUser);
+roomsRouter.delete("/:id/invitations/:inviteId", roomsController.revokeInvitation);
+roomsRouter.post("/:id/rotate-invite", roomsController.rotateInvite);
 roomsRouter.post("/:id/transfer-ownership", roomsController.transferOwnership);
 roomsRouter.post("/:id/sync", roomsController.sync);
