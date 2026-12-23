@@ -1,4 +1,5 @@
 import { ZodError } from "zod";
+import { config } from "../config/env.js";
 import { GraphQLError, HttpError } from "../services/graphql/client.js";
 
 export function notFoundHandler(_req, res) {
@@ -24,5 +25,5 @@ export function errorHandler(err, _req, res, _next) {
   }
   const message = err instanceof Error ? err.message : "unknown error";
   console.error("[api error]", message);
-  res.status(500).json({ error: message });
+  res.status(500).json({ error: config.isProd ? "Internal server error" : message });
 }

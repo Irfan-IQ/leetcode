@@ -7,7 +7,20 @@ import { publicUser } from "./authController.js";
 const profileSchema = z.object({
   displayName: z.string().trim().min(1).max(60).optional(),
   bio: z.string().trim().max(500).nullable().optional(),
-  avatarUrl: z.string().url().max(500).nullable().optional(),
+  avatarUrl: z
+    .string()
+    .url()
+    .max(500)
+    .refine((v) => {
+      try {
+        const u = new URL(v);
+        return u.protocol === "http:" || u.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }, "avatarUrl must use http or https")
+    .nullable()
+    .optional(),
   profileVisible: z.boolean().optional(),
   friendsOpen: z.boolean().optional(),
 });

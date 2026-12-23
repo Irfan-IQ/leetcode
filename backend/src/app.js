@@ -15,8 +15,24 @@ import { roomsRouter } from "./routes/rooms.js";
 export function createApp() {
   const app = express();
 
+  app.disable("x-powered-by");
+
   // Trust Render / Vercel reverse proxies so secure cookies and rate-limit IPs work correctly
   app.set("trust proxy", 1);
+
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    res.setHeader("X-DNS-Prefetch-Control", "off");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+    if (config.isProd) {
+      res.setHeader("Strict-Transport-Security", "max-age=15552000; includeSubDomains");
+    }
+    next();
+  });
 
   app.use(
     cors({
@@ -24,13 +40,26 @@ export function createApp() {
         // Allow server-to-server / curl requests with no Origin header
         if (!origin) return callback(null, true);
         if (config.corsOrigins.includes(origin)) return callback(null, true);
-        return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+        return callback(null, false);
       },
       credentials: true,
     })
   );
 
   app.use(cookieParser());
+  app.use((req, res, next) => {
+    const isMutation = !["GET", "HEAD", "OPTIONS"].includes(req.method);
+    const origin = req.headers.origin;
+    if (
+      isMutation &&
+      origin &&
+      req.cookies?.[config.cookieName] &&
+      !config.corsOrigins.includes(origin)
+    ) {
+      return res.status(403).json({ error: "Origin not allowed" });
+    }
+    next();
+  });
   app.use(express.json({ limit: "1mb" }));
   app.use(loadAuth);
 
