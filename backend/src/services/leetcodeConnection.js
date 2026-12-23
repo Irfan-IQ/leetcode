@@ -81,6 +81,15 @@ export async function verifyLeetCodeOwnership(platformUserId) {
   if (!conn) throw new Error("No LeetCode connection to verify");
   if (!conn.verificationToken) throw new Error("No verification token has been issued");
 
+  const claimedByOther = await LeetCodeConnection.exists({
+    username: conn.username,
+    platformUserId: { $ne: platformUserId },
+    verified: true,
+  });
+  if (claimedByOther) {
+    throw new Error("That LeetCode profile is already claimed by another user");
+  }
+
   const data = await gql(MATCHED_USER_QUERY, { username: conn.username });
   const about = data.matchedUser?.profile?.aboutMe ?? "";
   if (!about.includes(conn.verificationToken)) {

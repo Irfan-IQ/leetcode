@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, Save, Link2, Unlink } from "lucide-react";
+import { Loader2, Save, Link2, ShieldCheck, Unlink } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/lib/authContext";
 import { authApi } from "@/lib/authApi";
@@ -107,14 +107,26 @@ function Inner() {
         {leetcodeConnection ? (
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <div className="text-ink text-sm flex items-center gap-2">
-                @{leetcodeConnection.username}
+              <div className="text-ink text-sm flex items-center gap-2 flex-wrap">
+                <span className="font-mono">@{leetcodeConnection.username}</span>
+                <span
+                  className={`pill text-[10px] ${
+                    leetcodeConnection.verified ? "bg-lime/55 text-ink" : "bg-yellow/45 text-ink"
+                  }`}
+                >
+                  {leetcodeConnection.verified ? "Verified" : "Unverified"}
+                </span>
               </div>
               <div className="text-muted text-xs mt-0.5">
                 Connected {new Date(leetcodeConnection.connectedAt).toLocaleString()}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              {!leetcodeConnection.verified && (
+                <Link to="/onboarding/connect" className="btn-primary">
+                  <ShieldCheck size={14} /> Verify
+                </Link>
+              )}
               <Link to="/onboarding/connect" className="btn-ghost">
                 <Link2 size={14} /> Change
               </Link>

@@ -42,6 +42,8 @@ export async function issueToken(req, res, next) {
         "Paste this token anywhere in your LeetCode profile's About Me, save it, then click Verify.",
     });
   } catch (err) {
+    const msg = err instanceof Error ? err.message : "failed";
+    if (/no leetcode/i.test(msg)) return res.status(400).json({ error: msg });
     next(err);
   }
 }
@@ -51,6 +53,9 @@ export async function verify(req, res, next) {
     const result = await verifyLeetCodeOwnership(req.userId);
     res.json(result);
   } catch (err) {
+    const msg = err instanceof Error ? err.message : "failed";
+    if (/claimed/i.test(msg)) return res.status(409).json({ error: msg });
+    if (/no leetcode|no verification/i.test(msg)) return res.status(400).json({ error: msg });
     next(err);
   }
 }
