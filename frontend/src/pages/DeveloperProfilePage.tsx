@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Flame, Trophy, Target, ExternalLink, AlertCircle, type LucideIcon } from "lucide-react";
+import { ExternalLink, AlertCircle } from "lucide-react";
 import { fetchDeveloperByUsername, type DeveloperProfileDTO } from "@/lib/api";
 
 export function DeveloperProfilePage() {
@@ -68,12 +68,6 @@ export function DeveloperProfilePage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Stat label="Level" value={profile.level} tone="text-gold" icon={Trophy} />
-        <Stat label="XP" value={profile.xp.toLocaleString()} icon={Target} />
-        <Stat label="Streak" value={`${profile.streakCurrent}d`} icon={Flame} sub={`best ${profile.streakLongest}`} />
-      </div>
-
       {s ? (
         <div className="card">
           <h2 className="card-title mb-3">LeetCode statistics</h2>
@@ -92,42 +86,7 @@ export function DeveloperProfilePage() {
       ) : (
         <div className="card text-muted text-sm">This developer hasn&apos;t connected a LeetCode profile yet.</div>
       )}
-
-      <div className="card">
-        <h2 className="card-title mb-3">Competitions</h2>
-        <div className="grid grid-cols-4 gap-4">
-          <KV label="Total" value={profile.matches.total.toString()} />
-          <KV label="Won" value={profile.matches.won.toString()} />
-          <KV label="Lost" value={profile.matches.lost.toString()} />
-          <KV label="Win rate" value={profile.matches.winRate !== null ? `${profile.matches.winRate}%` : "—"} />
-        </div>
-      </div>
     </main>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  sub,
-  tone = "text-ink",
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  tone?: string;
-  icon: LucideIcon;
-}) {
-  return (
-    <div className="card">
-      <div className="flex items-center justify-between">
-        <span className="card-title">{label}</span>
-        <Icon size={14} className="text-muted" />
-      </div>
-      <div className={`text-2xl font-semibold mt-2 ${tone}`}>{value}</div>
-      {sub && <div className="text-muted text-xs mt-1">{sub}</div>}
-    </div>
   );
 }
 

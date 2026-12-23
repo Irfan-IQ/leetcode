@@ -22,7 +22,6 @@ function Inner() {
   const [bio, setBio] = useState(user?.bio ?? "");
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl ?? "");
   const [profileVisible, setProfileVisible] = useState(user?.profileVisible ?? true);
-  const [friendsOpen, setFriendsOpen] = useState(user?.friendsOpen ?? true);
   const [profileBusy, setProfileBusy] = useState(false);
 
   const [currentPw, setCurrentPw] = useState("");
@@ -38,7 +37,6 @@ function Inner() {
         bio: bio || null,
         avatarUrl: avatarUrl || null,
         profileVisible,
-        friendsOpen,
       });
       await refresh();
       toast.success("Profile saved");
@@ -91,9 +89,8 @@ function Inner() {
           <label className="label">Bio</label>
           <textarea className="input min-h-[80px]" value={bio ?? ""} onChange={(e) => setBio(e.target.value)} maxLength={500} />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
           <Toggle checked={profileVisible} onChange={setProfileVisible} label="Profile is public" sub="Allow anyone to view your profile." />
-          <Toggle checked={friendsOpen} onChange={setFriendsOpen} label="Accept friend requests" sub="Control incoming friend requests." />
         </div>
         <div className="flex items-center justify-end">
           <button type="submit" disabled={profileBusy} className="btn-primary">

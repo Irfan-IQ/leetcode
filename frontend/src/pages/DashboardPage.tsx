@@ -3,12 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
   ArrowUpRight,
-  Flame,
   Link2,
   Loader2,
   RefreshCw,
-  Target,
-  Trophy,
 } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/lib/authContext";
@@ -93,24 +90,11 @@ function Inner() {
         eyebrow={`Welcome, ${user?.displayName}`}
         title="Your dashboard"
         subtitle={
-          <span className="inline-flex items-center gap-2 flex-wrap">
-            <span>
-              Connected to{" "}
-              <Link to={`/users/${leetcodeConnection.leetcodeUserId}`} className="text-accent hover:underline font-medium">
-                @{leetcodeConnection.username}
-              </Link>
-            </span>
-            <span className="inline-flex items-center gap-1.5 flex-wrap">
-              <span className="pill bg-yellow/45 text-ink">
-                <Trophy size={10} /> {user?.level ?? "Bronze"}
-              </span>
-              <span className="pill bg-accent/12 text-accent font-mono">
-                <Target size={10} /> {user?.xp.toLocaleString() ?? "0"} XP
-              </span>
-              <span className="pill bg-pink/35 text-ink font-mono">
-                <Flame size={10} /> {user?.streakCurrent ?? 0}d
-              </span>
-            </span>
+          <span>
+            Connected to{" "}
+            <Link to={`/users/${leetcodeConnection.leetcodeUserId}`} className="text-accent hover:underline font-medium">
+              @{leetcodeConnection.username}
+            </Link>
           </span>
         }
         actions={
