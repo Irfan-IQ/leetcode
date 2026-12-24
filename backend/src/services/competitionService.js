@@ -8,6 +8,7 @@ import {
   Room,
   RoomMember,
 } from "../models/index.js";
+import { emitRoomUpdate } from "../sockets/index.js";
 
 function validTimeZone(tz) {
   try {
@@ -323,6 +324,7 @@ export async function finalizeExpiredCompetitions() {
         comp.status = "finalized";
         comp.finalizedAt = now;
         await comp.save();
+        emitRoomUpdate(room._id.toString(), "room:updated", { reason: "competition_finalized" });
       }
     }
   }

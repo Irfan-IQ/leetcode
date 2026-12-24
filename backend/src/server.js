@@ -10,17 +10,21 @@ async function bootstrap() {
 
   const app = createApp();
   const server = http.createServer(app);
-  initSockets(server);
+  const io = initSockets(server);
 
   server.listen(config.port, () => {
     console.log(`[sastracode-backend] listening on http://localhost:${config.port}`);
     startScheduler();
   });
 
-  const shutdown = async (signal) => {
+  const shutdown = (signal) => {
     console.log(`[sastracode-backend] received ${signal}, shutting down...`);
     stopScheduler();
+    const forceTimer = setTimeout(() => process.exit(1), 10_000);
+    forceTimer.unref?.();
+    io.close();
     server.close(async () => {
+      clearTimeout(forceTimer);
       await disconnectDatabase();
       process.exit(0);
     });

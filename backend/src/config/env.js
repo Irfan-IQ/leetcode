@@ -35,7 +35,6 @@ export const config = {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean),
-  syncIntervalMinutes: Number(env("SYNC_INTERVAL_MINUTES", "60")),
   syncCron: env("SYNC_CRON", "0 * * * *"),
   syncConcurrency: Number(env("SYNC_CONCURRENCY", "2")),
   syncRetryLimit: Number(env("SYNC_RETRY_LIMIT", "3")),
