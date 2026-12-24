@@ -12,3 +12,4 @@ export { RoomInvitation } from "./RoomInvitation.js";
 export { LeetCodeSubmission } from "./LeetCodeSubmission.js";
 export { Competition } from "./Competition.js";
 export { CompetitionResult } from "./CompetitionResult.js";
+export { ProblemMeta } from "./ProblemMeta.js";
