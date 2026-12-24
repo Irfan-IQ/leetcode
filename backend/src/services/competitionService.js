@@ -44,9 +44,15 @@ function tzOffsetMs(date, timeZone) {
 }
 
 function localMidnightUtc(year, month, day, timeZone) {
-  const guess = new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
-  const offset = tzOffsetMs(guess, timeZone);
-  return new Date(guess.getTime() - offset);
+  const targetUtc = Date.UTC(year, month - 1, day, 0, 0, 0);
+  let ts = targetUtc;
+  for (let i = 0; i < 3; i++) {
+    const offset = tzOffsetMs(new Date(ts), timeZone);
+    const next = targetUtc - offset;
+    if (next === ts) break;
+    ts = next;
+  }
+  return new Date(ts);
 }
 
 export function getDailyWindow(now = new Date(), rawTz = "UTC") {

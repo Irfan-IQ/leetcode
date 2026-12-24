@@ -170,3 +170,37 @@ test("getDailyWindow and getWeeklyWindow compute UTC and IST boundaries", async 
   assert.equal(weeklyUtc.startsAt.toISOString(), "2026-12-21T00:00:00.000Z");
   assert.equal(weeklyUtc.endsAt.toISOString(), "2026-12-28T00:00:00.000Z");
 });
+
+test("getDailyWindow handles DST spring-forward and fall-back transitions accurately", async () => {
+  const svc = await loadCompetitionService({});
+
+  // America/New_York spring forward on 2026-03-08 (23-hour day: 05:00Z -> 04:00Z)
+  const nySpring = svc.getDailyWindow(new Date("2026-03-08T15:00:00Z"), "America/New_York");
+  assert.equal(nySpring.startsAt.toISOString(), "2026-03-08T05:00:00.000Z");
+  assert.equal(nySpring.endsAt.toISOString(), "2026-03-09T04:00:00.000Z");
+
+  // America/New_York fall back on 2026-11-01 (25-hour day: 04:00Z -> 05:00Z)
+  const nyFall = svc.getDailyWindow(new Date("2026-11-01T15:00:00Z"), "America/New_York");
+  assert.equal(nyFall.startsAt.toISOString(), "2026-11-01T04:00:00.000Z");
+  assert.equal(nyFall.endsAt.toISOString(), "2026-11-02T05:00:00.000Z");
+
+  // Europe/London spring forward on 2026-03-29 (00:00Z -> 23:00Z, 23h)
+  const lonSpring = svc.getDailyWindow(new Date("2026-03-29T12:00:00Z"), "Europe/London");
+  assert.equal(lonSpring.startsAt.toISOString(), "2026-03-29T00:00:00.000Z");
+  assert.equal(lonSpring.endsAt.toISOString(), "2026-03-29T23:00:00.000Z");
+
+  // Europe/London fall back on 2026-10-25 (23:00Z prev day -> 00:00Z next day, 25h)
+  const lonFall = svc.getDailyWindow(new Date("2026-10-25T12:00:00Z"), "Europe/London");
+  assert.equal(lonFall.startsAt.toISOString(), "2026-10-24T23:00:00.000Z");
+  assert.equal(lonFall.endsAt.toISOString(), "2026-10-26T00:00:00.000Z");
+
+  // Australia/Sydney fall back on 2026-04-05 (00:00 AEDT UTC+11 = 04T13:00Z -> 06 00:00 AEST UTC+10 = 05T14:00Z)
+  const sydFall = svc.getDailyWindow(new Date("2026-04-05T05:00:00Z"), "Australia/Sydney");
+  assert.equal(sydFall.startsAt.toISOString(), "2026-04-04T13:00:00.000Z");
+  assert.equal(sydFall.endsAt.toISOString(), "2026-04-05T14:00:00.000Z");
+
+  // Australia/Sydney spring forward on 2026-10-04 (00:00 AEST UTC+10 = 03T14:00Z -> 05 00:00 AEDT UTC+11 = 04T13:00Z)
+  const sydSpring = svc.getDailyWindow(new Date("2026-10-04T05:00:00Z"), "Australia/Sydney");
+  assert.equal(sydSpring.startsAt.toISOString(), "2026-10-03T14:00:00.000Z");
+  assert.equal(sydSpring.endsAt.toISOString(), "2026-10-04T13:00:00.000Z");
+});
