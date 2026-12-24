@@ -15,6 +15,12 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
+    if (!user?.id) {
+      setSocket(null);
+      setConnected(false);
+      return;
+    }
+
     const url =
       (import.meta.env.VITE_SOCKET_URL ?? import.meta.env.VITE_API_URL ?? "").trim() || undefined;
 

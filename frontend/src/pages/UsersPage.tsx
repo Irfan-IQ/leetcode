@@ -17,19 +17,28 @@ export function UsersPage() {
   const [removing, setRemoving] = useState<DirectoryUser | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
   const [refreshAll, setRefreshAll] = useState(false);
+  const [debouncedQ, setDebouncedQ] = useState("");
   const toast = useToast();
 
-  const load = useCallback(async () => {
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedQ(q), 250);
+    return () => window.clearTimeout(t);
+  }, [q]);
+
+  const load = useCallback(async (signal?: AbortSignal) => {
     try {
-      const { users } = await usersApi.list(q, sort);
+      const { users } = await usersApi.list(debouncedQ, sort, signal);
       setUsers(users);
     } catch (e) {
+      if (signal?.aborted) return;
       toast.error(e instanceof Error ? e.message : "load failed");
     }
-  }, [q, sort, toast]);
+  }, [debouncedQ, sort, toast]);
 
   useEffect(() => {
-    load();
+    const controller = new AbortController();
+    load(controller.signal);
+    return () => controller.abort();
   }, [load]);
 
   async function doRemove() {
@@ -51,11 +60,12 @@ export function UsersPage() {
     if (!users || users.length === 0) return;
     setRefreshAll(true);
     try {
-      const results = await Promise.allSettled(users.map((u) => usersApi.sync(u.id)));
-      const fails = results.filter((r) => r.status === "rejected" || (r.status === "fulfilled" && !r.value.ok));
-      if (fails.length) toast.error(`${fails.length} user(s) failed to sync`);
-      else toast.success(`Synced ${users.length} user${users.length === 1 ? "" : "s"}`);
+      const res = await usersApi.syncAll();
+      if (res.failed > 0) toast.error(`${res.failed} of ${res.total} user(s) failed to sync`);
+      else toast.success(`Synced ${res.synced} user${res.synced === 1 ? "" : "s"}`);
       await load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "sync failed");
     } finally {
       setRefreshAll(false);
     }

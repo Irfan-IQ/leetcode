@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Server } from "socket.io";
 import { config } from "../config/env.js";
 import { verifyAuthToken } from "../utils/jwt.js";
@@ -54,7 +55,7 @@ export function initSockets(httpServer) {
 
     socket.on("room:join", async (roomId, cb) => {
       try {
-        if (!roomId || !socket.data.userId) {
+        if (!roomId || !mongoose.Types.ObjectId.isValid(roomId) || !socket.data.userId) {
           if (typeof cb === "function") cb({ ok: false, error: "unauthorized" });
           return;
         }

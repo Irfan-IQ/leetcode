@@ -26,8 +26,13 @@ export interface DirectoryUser {
 }
 
 export const usersApi = {
-  list: async (q = "", sort: "solved" | "ranking" | "recent" = "solved") =>
-    (await http.get<{ users: DirectoryUser[] }>("/api/users", { params: { q: q || undefined, sort } })).data,
+  list: async (q = "", sort: "solved" | "ranking" | "recent" = "solved", signal?: AbortSignal) =>
+    (
+      await http.get<{ users: DirectoryUser[] }>("/api/users", {
+        params: { q: q || undefined, sort },
+        signal,
+      })
+    ).data,
 
   add: async (username: string) =>
     (await http.post<{ user: DirectoryUser }>("/api/users", { username })).data,
@@ -37,6 +42,9 @@ export const usersApi = {
 
   sync: async (id: string) =>
     (await http.post<{ ok: boolean; error?: string; partial: string[] }>(`/api/users/${encodeURIComponent(id)}/sync`)).data,
+
+  syncAll: async () =>
+    (await http.post<{ total: number; synced: number; failed: number }>("/api/users/sync-all")).data,
 
   dashboard: async (id: string) =>
     (await http.get<DashboardPayload>(`/api/users/${encodeURIComponent(id)}/dashboard`)).data,

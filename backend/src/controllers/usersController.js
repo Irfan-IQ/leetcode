@@ -153,6 +153,19 @@ export async function sync(req, res, next) {
   }
 }
 
+export async function syncAll(_req, res, next) {
+  try {
+    const users = await LeetCodeUser.find().select("_id").lean();
+    const results = await Promise.allSettled(
+      users.map((u) => syncUser({ userId: u._id.toString() }))
+    );
+    const synced = results.filter((r) => r.status === "fulfilled" && r.value.ok).length;
+    res.json({ total: results.length, synced, failed: results.length - synced });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function remove(req, res, next) {
   try {
     if (!validObjectId(req.params.id)) return res.status(404).json({ error: "user not found" });

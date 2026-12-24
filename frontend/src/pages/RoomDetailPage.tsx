@@ -88,16 +88,19 @@ function Inner() {
   // Real-time room updates via Socket.IO
   useEffect(() => {
     if (!socket || !id) return;
-    socket.emit("room:join", id);
+    const joinRoom = () => socket.emit("room:join", id);
+    joinRoom();
     const onUpdate = () => load();
     const onDeleted = () => {
       toast.error("This room was deleted");
       navigate("/rooms");
     };
+    socket.on("connect", joinRoom);
     socket.on("room:updated", onUpdate);
     socket.on("room:deleted", onDeleted);
     return () => {
       socket.emit("room:leave", id);
+      socket.off("connect", joinRoom);
       socket.off("room:updated", onUpdate);
       socket.off("room:deleted", onDeleted);
     };

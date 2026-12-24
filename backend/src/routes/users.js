@@ -21,7 +21,16 @@ const syncLimiter = rateLimit({
   message: { error: "Too many sync requests, slow down." },
 });
 
+const syncAllLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 4,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Bulk sync rate limited, try again shortly." },
+});
+
 usersRouter.post("/", requireAuth, addUserLimiter, usersController.create);
+usersRouter.post("/sync-all", requireAuth, syncAllLimiter, usersController.syncAll);
 usersRouter.get("/", usersController.list);
 usersRouter.get("/:id", usersController.getById);
 usersRouter.get("/:id/statistics", usersController.getStatistics);
