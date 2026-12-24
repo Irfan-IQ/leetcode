@@ -285,16 +285,28 @@ export async function getRoomDetail(roomId, viewerUserId) {
 
   const dailyWindow = getDailyWindow(new Date(), room.timezone);
   const weeklyWindow = getWeeklyWindow(new Date(), room.timezone);
+  const emptyBoard = (type, win) => ({
+    type,
+    periodKey: win.periodKey,
+    timezone: room.timezone || "UTC",
+    startsAt: win.startsAt.toISOString(),
+    endsAt: win.endsAt.toISOString(),
+    entries: [],
+  });
 
   const [daily, weekly, overall] = await Promise.all([
-    computeRoomLeaderboard(room, members, usersById, connsByUserId, lcUsersById, {
-      type: "daily",
-      window: dailyWindow,
-    }),
-    computeRoomLeaderboard(room, members, usersById, connsByUserId, lcUsersById, {
-      type: "weekly",
-      window: weeklyWindow,
-    }),
+    room.competitionType !== "weekly"
+      ? computeRoomLeaderboard(room, members, usersById, connsByUserId, lcUsersById, {
+          type: "daily",
+          window: dailyWindow,
+        })
+      : emptyBoard("daily", dailyWindow),
+    room.competitionType !== "daily"
+      ? computeRoomLeaderboard(room, members, usersById, connsByUserId, lcUsersById, {
+          type: "weekly",
+          window: weeklyWindow,
+        })
+      : emptyBoard("weekly", weeklyWindow),
     computeRoomLeaderboard(room, members, usersById, connsByUserId, lcUsersById, {
       type: "overall",
       window: null,

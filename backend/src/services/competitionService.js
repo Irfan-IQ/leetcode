@@ -120,6 +120,11 @@ export async function computeRoomLeaderboard(room, members, usersById, connsByUs
   const rows = [];
   const staleMs = 6 * 60 * 60 * 1000;
   const now = Date.now();
+  const effectiveEnd = window ? window.endsAt : new Date(now);
+
+  // Collect per-member match windows so we run ONE batched aggregation instead of N queries
+  const matchClauses = [];
+  const metaByUserId = new Map();
 
   for (const m of members) {
     const uid = m.userId.toString();
@@ -132,45 +137,53 @@ export async function computeRoomLeaderboard(room, members, usersById, connsByUs
     if (window && !room.allowHistoricalScoring && m.joinedAt > effectiveStart) {
       effectiveStart = m.joinedAt;
     }
-    const effectiveEnd = window ? window.endsAt : new Date();
 
-    let solvedCount = 0;
-    let easyCount = 0;
-    let mediumCount = 0;
-    let hardCount = 0;
-    let lastSolveAt = null;
     let dataStatus = "unlinked";
     let dataComplete = false;
-
     if (lcUser) {
       const lastSync = conn?.lastSubmissionSyncAt ?? lcUser.lastSyncedAt ?? null;
       const isStale = !lastSync || now - new Date(lastSync).getTime() > staleMs;
       dataComplete = Boolean(lastSync && !isStale && conn?.submissionDataStatus === "verified");
       dataStatus = !lastSync ? "never_synced" : isStale ? "stale" : conn?.submissionDataStatus ?? "verified";
-
-      const subs = await LeetCodeSubmission.find({
+      matchClauses.push({
         leetcodeUserId: lcUser._id,
-        status: "Accepted",
         submittedAt: { $gte: effectiveStart, $lt: effectiveEnd },
-      })
-        .sort({ submittedAt: 1 })
-        .lean();
-
-      // Deduplicate by titleSlug inside the period
-      const seenSlugs = new Set();
-      for (const s of subs) {
-        if (seenSlugs.has(s.titleSlug)) continue;
-        seenSlugs.add(s.titleSlug);
-        solvedCount++;
-        if (s.difficulty === "Easy") easyCount++;
-        else if (s.difficulty === "Medium") mediumCount++;
-        else if (s.difficulty === "Hard") hardCount++;
-        if (!lastSolveAt || s.submittedAt > lastSolveAt) {
-          lastSolveAt = s.submittedAt;
-        }
-      }
+      });
     }
 
+    metaByUserId.set(uid, { m, u, conn, lcUser, dataStatus, dataComplete });
+  }
+
+  const statsByLcId = new Map();
+  if (matchClauses.length > 0) {
+    const agg = await LeetCodeSubmission.aggregate([
+      { $match: { status: "Accepted", $or: matchClauses } },
+      { $sort: { submittedAt: 1 } },
+      {
+        $group: {
+          _id: { lcId: "$leetcodeUserId", slug: "$titleSlug" },
+          difficulty: { $first: "$difficulty" },
+          firstSolvedAt: { $first: "$submittedAt" },
+        },
+      },
+      {
+        $group: {
+          _id: "$_id.lcId",
+          solvedCount: { $sum: 1 },
+          easyCount: { $sum: { $cond: [{ $eq: ["$difficulty", "Easy"] }, 1, 0] } },
+          mediumCount: { $sum: { $cond: [{ $eq: ["$difficulty", "Medium"] }, 1, 0] } },
+          hardCount: { $sum: { $cond: [{ $eq: ["$difficulty", "Hard"] }, 1, 0] } },
+          lastSolveAt: { $max: "$firstSolvedAt" },
+        },
+      },
+    ]);
+    for (const row of agg) {
+      statsByLcId.set(row._id.toString(), row);
+    }
+  }
+
+  for (const [uid, { m, u, conn, lcUser, dataStatus, dataComplete }] of metaByUserId) {
+    const aggRow = lcUser ? statsByLcId.get(lcUser._id.toString()) : null;
     rows.push({
       userId: uid,
       username: u.username,
@@ -185,11 +198,11 @@ export async function computeRoomLeaderboard(room, members, usersById, connsByUs
       xp: u.xp ?? 0,
       level: u.level ?? "Bronze",
       rating: u.rating ?? 1200,
-      solvedCount,
-      easyCount,
-      mediumCount,
-      hardCount,
-      lastSolveAt,
+      solvedCount: aggRow?.solvedCount ?? 0,
+      easyCount: aggRow?.easyCount ?? 0,
+      mediumCount: aggRow?.mediumCount ?? 0,
+      hardCount: aggRow?.hardCount ?? 0,
+      lastSolveAt: aggRow?.lastSolveAt ?? null,
       dataStatus,
       dataComplete,
       lastSyncedAt: lcUser?.lastSyncedAt ? new Date(lcUser.lastSyncedAt).toISOString() : null,
