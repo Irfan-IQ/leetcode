@@ -12,15 +12,47 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
+import { useSocket } from "@/lib/socketContext";
+import { roomsApi } from "@/lib/roomsApi";
 import { Logo } from "./Logo";
 import { EASE_OBSIDIAN } from "./Motion";
 
 export function NavBar() {
   const { user, loading, logout } = useAuth();
+  const { socket } = useSocket();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
+  const [inviteCount, setInviteCount] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!user) {
+      setInviteCount(0);
+      return;
+    }
+    let active = true;
+    roomsApi
+      .list()
+      .then((d) => {
+        if (active) setInviteCount(d.invitations.length);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user, pathname]);
+
+  useEffect(() => {
+    if (!socket || !user) return;
+    const onInvited = () => {
+      setInviteCount((n) => n + 1);
+    };
+    socket.on("room:invited", onInvited);
+    return () => {
+      socket.off("room:invited", onInvited);
+    };
+  }, [socket, user]);
 
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -81,6 +113,11 @@ export function NavBar() {
                     )}
                     <l.icon size={14} className="relative z-10" />
                     <span className="relative z-10">{l.label}</span>
+                    {l.to === "/rooms" && inviteCount > 0 && (
+                      <span className="relative z-10 ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-coral text-white text-[10px] font-bold">
+                        {inviteCount > 9 ? "9+" : inviteCount}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -184,6 +221,11 @@ export function NavBar() {
                 )}
                 <l.icon size={18} className="relative z-10" />
                 <span className="relative z-10">{l.label}</span>
+                {l.to === "/rooms" && inviteCount > 0 && (
+                  <span className="absolute top-1 right-4 z-10 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full bg-coral text-white text-[9px] font-bold">
+                    {inviteCount > 9 ? "9+" : inviteCount}
+                  </span>
+                )}
               </Link>
             );
           })}

@@ -507,6 +507,34 @@ function Inner() {
   );
 }
 
+function formatCountdown(endsAt: string | null): string | null {
+  if (!endsAt) return null;
+  const diffMs = new Date(endsAt).getTime() - Date.now();
+  if (diffMs <= 0) return "Period ended";
+  const totalMins = Math.floor(diffMs / 60_000);
+  if (totalMins < 1) return "Ending soon";
+  const days = Math.floor(totalMins / 1440);
+  const hours = Math.floor((totalMins % 1440) / 60);
+  const mins = totalMins % 60;
+  if (days > 0) return `${days}d ${hours}h left`;
+  if (hours > 0) return `${hours}h ${mins}m left`;
+  return `${mins}m left`;
+}
+
+function PeriodCountdown({ endsAt }: { endsAt: string | null }) {
+  const [label, setLabel] = useState(() => formatCountdown(endsAt));
+
+  useEffect(() => {
+    setLabel(formatCountdown(endsAt));
+    if (!endsAt) return;
+    const id = window.setInterval(() => setLabel(formatCountdown(endsAt)), 30_000);
+    return () => window.clearInterval(id);
+  }, [endsAt]);
+
+  if (!label) return null;
+  return <span className="pill bg-accent/12 text-accent font-mono text-[10px]">{label}</span>;
+}
+
 function LeaderboardTable({
   board,
   currentUserId,
@@ -521,8 +549,11 @@ function LeaderboardTable({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs text-muted flex-wrap gap-2">
-        <span>
-          Period: <span className="text-ink/80 font-mono">{board.periodKey}</span> ({board.timezone})
+        <span className="inline-flex items-center gap-2 flex-wrap">
+          <span>
+            Period: <span className="text-ink/80 font-mono">{board.periodKey}</span> ({board.timezone})
+          </span>
+          <PeriodCountdown endsAt={board.endsAt} />
         </span>
         <span>Ranked by unique accepted problems · ties break by Hard &gt; Medium &gt; earlier solve</span>
       </div>
