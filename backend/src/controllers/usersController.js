@@ -18,6 +18,7 @@ import {
 } from "../services/userDirectory.js";
 import { syncUser } from "../services/sync.js";
 import { assembleDashboard } from "../services/userDashboard.js";
+import { buildPaginationMeta, parsePagination } from "../utils/pagination.js";
 
 function validObjectId(id) {
   return mongoose.Types.ObjectId.isValid(id);
@@ -43,8 +44,9 @@ export async function list(req, res, next) {
     const q = typeof req.query.q === "string" ? req.query.q : undefined;
     const rawSort = typeof req.query.sort === "string" ? req.query.sort : "solved";
     const sort = ["solved", "ranking", "recent"].includes(rawSort) ? rawSort : "solved";
-    const users = await listUsers({ q, sort });
-    res.json({ users });
+    const { page, limit } = parsePagination(req.query, { defaultLimit: 50, maxLimit: 50 });
+    const { users, total } = await listUsers({ q, sort, page, limit });
+    res.json({ users, pagination: buildPaginationMeta({ page, limit, total }) });
   } catch (err) {
     next(err);
   }

@@ -115,14 +115,19 @@ export function serializeRoomSummary(r, extra = {}) {
   };
 }
 
-export async function listRoomsForUser(userId) {
+export async function listRoomsForUser(userId, { page = 1, limit = 30 } = {}) {
+  const safeLimit = Math.min(Math.max(1, Math.floor(Number(limit) || 30)), 50);
+  const safePage = Math.max(1, Math.floor(Number(page) || 1));
+  const skip = (safePage - 1) * safeLimit;
   const myMemberships = await RoomMember.find({ userId }).lean();
   const myRoomIds = myMemberships.map((m) => m.roomId);
   const myRoleByRoom = new Map(myMemberships.map((m) => [m.roomId.toString(), m.role]));
+  const discoverFilter = { visibility: "public", _id: { $nin: myRoomIds } };
 
-  const [myRooms, publicRooms, pendingInvites] = await Promise.all([
+  const [myRooms, publicRooms, discoverTotal, pendingInvites] = await Promise.all([
     Room.find({ _id: { $in: myRoomIds } }).sort({ createdAt: -1 }).lean(),
-    Room.find({ visibility: "public", _id: { $nin: myRoomIds } }).sort({ createdAt: -1 }).limit(30).lean(),
+    Room.find(discoverFilter).sort({ createdAt: -1 }).skip(skip).limit(safeLimit).lean(),
+    Room.countDocuments(discoverFilter),
     RoomInvitation.find({ inviteeId: userId, status: "pending" }).sort({ createdAt: -1 }).lean(),
   ]);
 
@@ -165,6 +170,13 @@ export async function listRoomsForUser(userId) {
     owned: myRooms.filter((r) => r.ownerId.toString() === userId).map(decorate),
     joined: myRooms.filter((r) => r.ownerId.toString() !== userId).map(decorate),
     discover: publicRooms.map(decorate),
+    discoverPagination: {
+      page: safePage,
+      limit: safeLimit,
+      total: discoverTotal,
+      totalPages: Math.max(1, Math.ceil(discoverTotal / safeLimit)),
+      hasMore: safePage * safeLimit < discoverTotal,
+    },
     invitations: pendingInvites
       .map((inv) => {
         const room = inviteRoomMap.get(inv.roomId.toString());

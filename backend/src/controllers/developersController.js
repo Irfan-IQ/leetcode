@@ -1,9 +1,11 @@
 import { PlatformUser, LeetCodeConnection } from "../models/index.js";
 import { getDeveloperProfile, getDeveloperProfileByUsername } from "../services/developerProfile.js";
+import { buildPaginationMeta, parsePagination } from "../utils/pagination.js";
 
 export async function list(req, res, next) {
   try {
-    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 64) : "";
+    const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 20, maxLimit: 50 });
     const filter = q
       ? {
           profileVisible: true,
@@ -14,7 +16,10 @@ export async function list(req, res, next) {
         }
       : { profileVisible: true };
 
-    const users = await PlatformUser.find(filter).sort({ xp: -1 }).limit(50).lean();
+    const [users, total] = await Promise.all([
+      PlatformUser.find(filter).sort({ xp: -1, createdAt: -1 }).skip(skip).limit(limit).lean(),
+      PlatformUser.countDocuments(filter),
+    ]);
     const userIds = users.map((u) => u._id);
     const conns = await LeetCodeConnection.find({ platformUserId: { $in: userIds } })
       .select("platformUserId username verified")
@@ -35,7 +40,7 @@ export async function list(req, res, next) {
       };
     });
 
-    res.json({ developers });
+    res.json({ developers, pagination: buildPaginationMeta({ page, limit, total }) });
   } catch (err) {
     next(err);
   }

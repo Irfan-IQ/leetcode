@@ -13,6 +13,7 @@ import {
   syncRoomMembers,
 } from "../services/roomService.js";
 import { emitRoomUpdate, getIO } from "../sockets/index.js";
+import { parsePagination } from "../utils/pagination.js";
 
 function isValidTimeZone(tz) {
   try {
@@ -54,7 +55,8 @@ const updateRoomSchema = z.object({
 
 export async function list(req, res, next) {
   try {
-    const data = await listRoomsForUser(req.userId);
+    const { page, limit } = parsePagination(req.query, { defaultLimit: 30, maxLimit: 50 });
+    const data = await listRoomsForUser(req.userId, { page, limit });
     res.json(data);
   } catch (err) {
     next(err);

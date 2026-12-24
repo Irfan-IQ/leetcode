@@ -74,34 +74,60 @@ export async function addUser(usernameInput) {
   return serializeDirectoryUser(created, null);
 }
 
-export async function listUsers({ q, sort = "solved" } = {}) {
-  const filter = q
+export async function listUsers({ q, sort = "solved", page = 1, limit = 50 } = {}) {
+  const safeLimit = Math.min(Math.max(1, Math.floor(Number(limit) || 50)), 50);
+  const safePage = Math.max(1, Math.floor(Number(page) || 1));
+  const skip = (safePage - 1) * safeLimit;
+  const trimmedQ = typeof q === "string" ? q.trim().slice(0, 64) : "";
+  const filter = trimmedQ
     ? {
         $or: [
-          { username: { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } },
-          { realName: { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } },
+          { username: { $regex: trimmedQ.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } },
+          { realName: { $regex: trimmedQ.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } },
         ],
       }
     : {};
 
-  const users = await LeetCodeUser.find(filter).lean();
-  const userIds = users.map((u) => u._id);
-  const statsDocs = await UserStatistics.find({ userId: { $in: userIds } }).lean();
-  const statsByUserId = new Map(statsDocs.map((s) => [s.userId.toString(), s]));
+  const sortStage =
+    sort === "solved"
+      ? { sortSolved: -1, createdAt: -1 }
+      : sort === "ranking"
+        ? { sortRanking: 1, createdAt: -1 }
+        : { createdAt: -1 };
 
-  const combined = users.map((u) => serializeDirectoryUser(u, statsByUserId.get(u._id.toString()) ?? null));
+  const [facet] = await LeetCodeUser.aggregate([
+    { $match: filter },
+    {
+      $lookup: {
+        from: UserStatistics.collection.name,
+        localField: "_id",
+        foreignField: "userId",
+        as: "statsArr",
+      },
+    },
+    {
+      $addFields: {
+        statsDoc: { $arrayElemAt: ["$statsArr", 0] },
+      },
+    },
+    {
+      $addFields: {
+        sortSolved: { $ifNull: ["$statsDoc.totalSolved", -1] },
+        sortRanking: { $ifNull: ["$ranking", Number.MAX_SAFE_INTEGER] },
+      },
+    },
+    { $sort: sortStage },
+    {
+      $facet: {
+        items: [{ $skip: skip }, { $limit: safeLimit }],
+        meta: [{ $count: "total" }],
+      },
+    },
+  ]);
 
-  combined.sort((a, b) => {
-    if (sort === "solved") {
-      return (b.statistics?.totalSolved ?? -1) - (a.statistics?.totalSolved ?? -1);
-    }
-    if (sort === "ranking") {
-      const ar = a.ranking ?? Number.MAX_SAFE_INTEGER;
-      const br = b.ranking ?? Number.MAX_SAFE_INTEGER;
-      return ar - br;
-    }
-    return new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime();
-  });
+  const docs = facet?.items ?? [];
+  const total = facet?.meta?.[0]?.total ?? 0;
+  const users = docs.map((u) => serializeDirectoryUser(u, u.statsDoc ?? null));
 
-  return combined;
+  return { users, total, page: safePage, limit: safeLimit };
 }
