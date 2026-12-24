@@ -19,6 +19,9 @@ export async function gql(query, variables = {}, operationName) {
   const body = JSON.stringify({ query, variables, operationName });
   const res = await request(config.graphqlUrl, {
     method: "POST",
+    headersTimeout: 10_000,
+    bodyTimeout: 15_000,
+    signal: AbortSignal.timeout(20_000),
     headers: {
       "content-type": "application/json",
       accept: "application/json",
@@ -29,11 +32,24 @@ export async function gql(query, variables = {}, operationName) {
   });
 
   if (res.statusCode === 429) {
+    await res.body.dump?.();
     throw new HttpError(429, "LeetCode rate limited");
   }
   if (res.statusCode >= 500) {
+    await res.body.dump?.();
     throw new HttpError(res.statusCode, `LeetCode upstream ${res.statusCode}`);
   }
+  if (res.statusCode < 200 || res.statusCode >= 300) {
+    await res.body.dump?.();
+    throw new HttpError(res.statusCode, `LeetCode returned HTTP ${res.statusCode}`);
+  }
+
+  const contentType = String(res.headers?.["content-type"] ?? "");
+  if (!contentType.toLowerCase().includes("json")) {
+    await res.body.dump?.();
+    throw new HttpError(502, "LeetCode returned non-JSON response");
+  }
+
   const json = await res.body.json();
   if (json.errors && json.errors.length) {
     throw new GraphQLError(json.errors, json.errors.map((e) => e.message).join("; "));
