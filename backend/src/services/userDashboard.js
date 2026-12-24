@@ -1,6 +1,11 @@
 import mongoose from "mongoose";
-import { LeetCodeUser, UserStatistics, UserActivity, UserBadge } from "../models/index.js";
-import { fetchRecent } from "./recent.js";
+import {
+  LeetCodeSubmission,
+  LeetCodeUser,
+  UserStatistics,
+  UserActivity,
+  UserBadge,
+} from "../models/index.js";
 
 export async function assembleDashboard(userId) {
   if (!mongoose.Types.ObjectId.isValid(userId)) return null;
@@ -8,10 +13,14 @@ export async function assembleDashboard(userId) {
   const u = await LeetCodeUser.findById(userId).lean();
   if (!u) return null;
 
-  const [statistics, badges, activity] = await Promise.all([
+  const [statistics, badges, activity, recentDocs] = await Promise.all([
     UserStatistics.findOne({ userId: u._id }).lean(),
     UserBadge.find({ userId: u._id }).lean(),
     UserActivity.find({ userId: u._id }).sort({ activityDate: 1 }).lean(),
+    LeetCodeSubmission.find({ leetcodeUserId: u._id, status: "Accepted" })
+      .sort({ submittedAt: -1 })
+      .limit(15)
+      .lean(),
   ]);
 
   const unavailable = [];
@@ -51,12 +60,13 @@ export async function assembleDashboard(userId) {
       : null;
   if (!calendar) unavailable.push("calendar");
 
-  let recent = [];
-  try {
-    recent = await fetchRecent(u.username, 15, true);
-  } catch {
-    unavailable.push("recent");
-  }
+  const recent = recentDocs.map((s) => ({
+    id: s.externalId,
+    title: s.title,
+    titleSlug: s.titleSlug,
+    submittedAt: new Date(s.submittedAt).toISOString(),
+    difficulty: s.difficulty ?? null,
+  }));
 
   const contest =
     statistics && statistics.contestsAttended !== null && statistics.contestsAttended !== undefined
