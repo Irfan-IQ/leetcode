@@ -19,7 +19,7 @@ async function safe(label, fn, unavailable) {
 }
 
 export async function getDashboard(username) {
-  return cache.wrap(`dashboard:${username}`, async () => {
+  return cache.wrap(`dashboard:${username.toLowerCase()}`, async () => {
     const unavailable = [];
     const [profile, stats, calendar, recent, contest, badges] = await Promise.all([
       safe("profile", () => fetchProfile(username), unavailable),

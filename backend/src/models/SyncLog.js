@@ -13,5 +13,6 @@ const syncLogSchema = new mongoose.Schema(
 );
 
 syncLogSchema.index({ userId: 1, createdAt: -1 });
+syncLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 30 * 24 * 60 * 60 });
 
 export const SyncLog = mongoose.model("SyncLog", syncLogSchema);
