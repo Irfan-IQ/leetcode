@@ -202,7 +202,7 @@ function Inner() {
     return (
       <main className="max-w-4xl mx-auto px-4 py-12">
         <div className="card space-y-3">
-          <div className="text-red-400 flex items-center gap-2 font-medium">
+          <div className="text-danger flex items-center gap-2 font-medium">
             <AlertCircle size={18} /> {error}
           </div>
           <Link to="/rooms" className="btn-ghost inline-flex">
@@ -401,7 +401,7 @@ function Inner() {
                   {isAdmin && m.role !== "owner" && m.userId !== user?.id && (isOwner || m.role !== "admin") && (
                     <button
                       onClick={() => doRemoveMember(m.userId, m.username)}
-                      className="btn-ghost px-2 py-1.5 hover:text-red-400 hover:border-red-500/40"
+                      className="btn-ghost px-2 py-1.5 hover:text-danger hover:border-danger/35"
                       title="Remove member"
                     >
                       <UserMinus size={14} />
@@ -806,7 +806,7 @@ function RoomSettingsTab({
       </div>
 
       {isOwner && (
-        <div className="card border-red-500/30 flex items-center justify-between gap-4">
+        <div className="card border-danger/30 flex items-center justify-between gap-4">
           <div>
             <div className="text-ink font-medium text-sm">Delete room</div>
             <div className="text-muted text-xs">Permanently removes this room and all history.</div>

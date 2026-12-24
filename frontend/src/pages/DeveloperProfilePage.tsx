@@ -20,7 +20,7 @@ export function DeveloperProfilePage() {
   if (error) {
     return (
       <main className="max-w-4xl mx-auto p-4 md:p-6">
-        <div className="card text-red-400 flex items-center gap-2">
+        <div className="card text-danger flex items-center gap-2">
           <AlertCircle size={16} /> {error}
         </div>
       </main>

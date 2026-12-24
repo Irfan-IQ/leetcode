@@ -41,7 +41,7 @@ export function JoinRoomPage() {
     return (
       <main className="max-w-lg mx-auto px-4 py-20">
         <div className="card text-center space-y-3 py-10">
-          <AlertCircle className="mx-auto text-red-400" size={28} />
+          <AlertCircle className="mx-auto text-danger" size={28} />
           <h1 className="text-ink text-xl font-semibold">Invite link unavailable</h1>
           <p className="text-muted text-sm">{error}</p>
           <Link to="/rooms" className="btn-ghost inline-flex mt-2">
@@ -115,7 +115,7 @@ export function JoinRoomPage() {
             </Link>
           </div>
         ) : room.isFull ? (
-          <div className="rounded-md bg-amber-500/10 text-amber-300 text-sm p-3 text-center">
+          <div className="rounded-xl border border-warning/30 bg-yellow/30 text-ink font-medium text-sm p-3 text-center">
             This room has reached its maximum capacity.
           </div>
         ) : (

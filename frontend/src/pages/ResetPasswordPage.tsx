@@ -36,7 +36,7 @@ export function ResetPasswordPage() {
     <AuthShell eyebrow="Account recovery" title="Reset password" subtitle="Choose a new password for your account.">
       {!token ? (
         <div className="space-y-4">
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300 flex gap-2">
+          <div className="rounded-lg border border-danger/25 bg-danger/10 p-4 text-sm text-danger flex gap-2">
             <AlertCircle size={18} className="shrink-0 mt-0.5" />
             <span>Missing reset token. Please request a new password reset link.</span>
           </div>

@@ -18,7 +18,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         <main className="max-w-2xl mx-auto px-4 py-16">
           <div className="card space-y-3">
             <h1 className="text-ink font-semibold flex items-center gap-2">
-              <AlertCircle className="text-red-400" size={18} /> Something went wrong
+              <AlertCircle className="text-danger" size={18} /> Something went wrong
             </h1>
             <p className="text-muted text-sm">{this.state.error.message}</p>
             <button onClick={() => window.location.reload()} className="btn-ghost">

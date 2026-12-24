@@ -55,7 +55,7 @@ export function UserDashboardPage() {
       <main className="max-w-6xl mx-auto p-4 md:p-6">
         <div className="card">
           <h1 className="text-xl text-ink font-semibold flex items-center gap-2">
-            <AlertCircle className="text-red-400" size={18} /> Cannot load dashboard
+            <AlertCircle className="text-danger" size={18} /> Cannot load dashboard
           </h1>
           <p className="text-muted mt-2">{error}</p>
           <Link to="/users" className="mt-3 inline-block text-accent text-sm">
@@ -87,7 +87,7 @@ export function UserDashboardPage() {
           </button>
           <button
             onClick={() => setConfirmRemove(true)}
-            className="inline-flex items-center gap-1 rounded-md bg-red-500/10 text-red-400 hover:bg-red-500/20 px-3 py-1.5 text-sm"
+            className="btn-danger px-3 py-1.5 text-sm"
           >
             <Trash2 size={14} /> Remove
           </button>
