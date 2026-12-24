@@ -1,12 +1,34 @@
 import { config } from "../config/env.js";
 import { isDatabaseReady } from "../config/database.js";
+import { SyncLog } from "../models/index.js";
 import { clearDashboardCache, getDashboard } from "../services/dashboard.js";
 
-export function health(_req, res) {
+export async function health(_req, res) {
+  const dbReady = isDatabaseReady();
+  let lastSyncAt = null;
+  let lastSyncStatus = null;
+
+  if (dbReady) {
+    try {
+      const latest = await SyncLog.findOne()
+        .sort({ createdAt: -1 })
+        .select("createdAt status")
+        .lean();
+      if (latest) {
+        lastSyncAt = latest.createdAt ? new Date(latest.createdAt).toISOString() : null;
+        lastSyncStatus = latest.status ?? null;
+      }
+    } catch {
+      // Keep health check responsive even if sync log lookup fails
+    }
+  }
+
   res.json({
     ok: true,
-    database: isDatabaseReady() ? "connected" : "disconnected",
+    database: dbReady ? "connected" : "disconnected",
     defaultUser: config.username || null,
+    lastSyncAt,
+    lastSyncStatus,
     timestamp: new Date().toISOString(),
   });
 }

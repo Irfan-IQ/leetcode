@@ -3,6 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { config } from "./config/env.js";
 import { loadAuth } from "./middleware/auth.js";
+import { requestLogger } from "./middleware/requestLogger.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { apiRouter } from "./routes/index.js";
 import { usersRouter } from "./routes/users.js";
@@ -61,6 +62,7 @@ export function createApp() {
     next();
   });
   app.use(express.json({ limit: "1mb" }));
+  app.use(requestLogger);
   app.use(loadAuth);
 
   app.use("/api", apiRouter);
