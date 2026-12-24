@@ -1,7 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
-import { EASE_OBSIDIAN } from "./Motion";
 
 export type ToastKind = "success" | "error" | "info";
 interface Toast {
@@ -70,7 +69,7 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
       initial={{ opacity: 0, y: 14, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.94 }}
-      transition={{ type: "spring", stiffness: 360, damping: 26, ease: EASE_OBSIDIAN }}
+      transition={{ type: "spring", stiffness: 360, damping: 26 }}
       className={`pointer-events-auto rounded-2xl border-2 px-3.5 py-3 shadow-pop flex items-center gap-3 ${tone}`}
     >
       <span className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>

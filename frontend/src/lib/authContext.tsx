@@ -1,4 +1,3 @@
-"use client";
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import { authApi, LeetCodeConnectionDTO, PlatformUser } from "./authApi";
 

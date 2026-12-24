@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { Loader2, X, Plus } from "lucide-react";
 import { roomsApi, type RoomSummary } from "@/lib/roomsApi";
 import { useToast } from "./Toast";
-import { EASE_OBSIDIAN } from "./Motion";
 
 const TIMEZONES = [
   "UTC",

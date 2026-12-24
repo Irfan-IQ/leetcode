@@ -18,10 +18,12 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) onCancel();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  }, [onCancel, busy]);
 
   return (
     <motion.div
@@ -31,7 +33,8 @@ export function ConfirmDialog({
       transition={{ duration: 0.16 }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 backdrop-blur-sm p-4"
       role="dialog"
-      onClick={(e) => e.target === e.currentTarget && onCancel()}
+      aria-modal="true"
+      onClick={(e) => !busy && e.target === e.currentTarget && onCancel()}
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.94, y: 12 }}
